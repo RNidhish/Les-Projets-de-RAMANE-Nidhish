@@ -1,0 +1,15 @@
+{
+    "Servers": {
+        "1": {
+            "Name": "sae",
+            "Group": "Servers",
+            "Port": 5432,
+            "Username": "user",
+            "Host": "db",
+            "SSLMode": "prefer",
+            "MaintenanceDB": "postgres",  
+            "Password": "root",
+            "StorePassword": true
+        }
+    }
+}

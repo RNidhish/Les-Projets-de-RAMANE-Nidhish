@@ -1,0 +1,162 @@
+{
+    "Blues": [
+        "en",
+        "cs",
+        "id",
+        "sr",
+        "ru",
+        "nl",
+        "zh",
+        "ja"
+    ],
+    "Classical": [
+        "en",
+        "cs",
+        "ja",
+        "es",
+        "id",
+        "sr",
+        "ru",
+        "nl"
+    ],
+    "Country": [
+        "en",
+        "cs",
+        "ja",
+        "id",
+        "sr",
+        "ru",
+        "nl",
+        "zh"
+    ],
+    "Easy Listening": [
+        "ja",
+        "en",
+        "cs",
+        "es",
+        "id",
+        "sr",
+        "ru",
+        "nl"
+    ],
+    "Electronic": [
+        "en",
+        "ja",
+        "cs",
+        "es",
+        "id",
+        "sr",
+        "ru",
+        "nl"
+    ],
+    "Experimental": [
+        "en",
+        "ja",
+        "cs",
+        "es",
+        "id",
+        "sr",
+        "ru",
+        "nl"
+    ],
+    "Folk": [
+        "en",
+        "cs",
+        "ja",
+        "es",
+        "id",
+        "sr",
+        "ru",
+        "nl"
+    ],
+    "Hip-Hop": [
+        "en",
+        "cs",
+        "ja",
+        "es",
+        "pt",
+        "fr",
+        "id",
+        "sr"
+    ],
+    "Instrumental": [
+        "en",
+        "ja",
+        "cs",
+        "es",
+        "id",
+        "sr",
+        "ru",
+        "nl"
+    ],
+    "International": [
+        "es",
+        "en",
+        "cs",
+        "ja",
+        "pt",
+        "id",
+        "sr",
+        "ru"
+    ],
+    "Jazz": [
+        "en",
+        "cs",
+        "ja",
+        "id",
+        "sr",
+        "ru",
+        "nl",
+        "zh"
+    ],
+    "Old-Time / Historic": [
+        "en",
+        "cs",
+        "id",
+        "sr",
+        "ru",
+        "nl",
+        "zh",
+        "ja"
+    ],
+    "Pop": [
+        "en",
+        "ja",
+        "cs",
+        "es",
+        "id",
+        "sr",
+        "ru",
+        "nl"
+    ],
+    "Rock": [
+        "en",
+        "cs",
+        "ja",
+        "es",
+        "id",
+        "sr",
+        "ru",
+        "nl"
+    ],
+    "Soul-RnB": [
+        "en",
+        "cs",
+        "ja",
+        "es",
+        "id",
+        "sr",
+        "ru",
+        "nl"
+    ],
+    "Spoken": [
+        "en",
+        "cs",
+        "ja",
+        "es",
+        "id",
+        "sr",
+        "ru",
+        "nl"
+    ]
+}

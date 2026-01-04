@@ -1,0 +1,70 @@
+services:
+  db:
+    build:
+      context: ./bdd/
+      dockerfile: Dockerfile
+    container_name: sae_db
+    environment:
+      POSTGRES_PASSWORD: root
+      POSTGRES_USER: user
+      POSTGRES_DB: sae
+      TZ: Europe/Paris
+    volumes:
+      - vol_sae_bdd:/var/lib/postgresql
+    networks:
+      - rezo_sae
+  app:
+    build: .
+    container_name: sae_py
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db 
+      DB_PORT: 5432
+      DB_NAME: sae
+      DB_USER: user
+      DB_PASSWORD: root
+    volumes:
+      - ./app_code:/usr/src/app
+    networks:
+      - rezo_sae
+
+  pgadmin:
+    image: dpage/pgadmin4
+    restart: always
+    container_name: sae_pg
+    environment:
+      PGADMIN_DEFAULT_EMAIL: sae@sae.com 
+      PGADMIN_DEFAULT_PASSWORD: root
+      PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+    volumes:
+      - vol_sae_pg:/var/lib/pgadmin
+      - ./servers.json:/pgadmin4/servers.json:ro
+    networks:
+      - rezo_sae
+
+  frontend:
+      build:
+        context: ./client
+        dockerfile: Dockerfile
+      container_name: sae_react
+      ports:
+        - "3000:80"
+      depends_on:
+        - app
+      networks:
+        - rezo_sae
+
+
+volumes:
+  vol_sae_bdd:
+  vol_sae_pg:
+
+networks:
+  rezo_sae:

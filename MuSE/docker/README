@@ -1,0 +1,32 @@
+WARNING 
+
+à faire:
+    - mettre les fichiers csv dans le dossier /app_code/Datas/
+
+Pour le lancement:
+
+    - Executer la commande docker-compose up --build -d dans le repertoir /docker (le peuplement de la base peut prendre du temps)
+    - Une fois lancer, pour acceder à la BDD se rendre sur http://localhost:5050
+    - Une fois sur pgadmin se connecter avec email: sae@sae.com et password: root
+    - Si aucun problème dans l'explorateur de fichier vous devriez voir le serveur BDD quand vous déroulez serveur, 
+        ça devrait vous demander un mot de passe qui est root
+    - Pour executer des requete, cliquer sur outils en haut a gauche de l'écran et ouvrer l'éditeur de requêtes
+    - Pour l'éxecution n'oubliez pas de set le schéma ou alors de faire schema.table dans la requête
+
+Pour fermer les containers : 
+
+    - Executer la commande docker-compose down
+
+Pour ajouter des scripts python:
+    
+    - Les ajoutés directement dans le dossier app_code
+    - Les créer à la main dans vscode attacher au container sae_py
+
+Pour executer un script python via vscode (requiert l'extension "Dev Containers"):
+    
+    - Une fois les containers lancés
+    - Dans vscode cliquer sur le carré bleu en bas a gauche de l'écran 
+    - Cliquer sur attach to a running container et choisissez sae_py
+    - Une fois dans le container changer de dossier et aller dans le dossier /usr/src/app/
+    - Vous y retrouver tous les fichiers py présent dans le dossier app_code
+    - pour executer un fichier, ouvrer un terminal dans vscode et lancer la commande python [nom du fichier à executer].py
