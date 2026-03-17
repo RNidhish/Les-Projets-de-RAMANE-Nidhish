@@ -8,4 +8,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app_code/ .
 
 # Exécute clean_data.py, puis, si la première commande réussit (&&), lance Gunicorn.
-CMD sh -c "python /usr/src/app/peuplement.py && gunicorn --bind 0.0.0.0:8000 api:app"
+CMD sh -c "python /usr/src/app/peuplement.py && uvicorn api:app --host 0.0.0.0 --port 8000 --reload"

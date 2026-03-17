@@ -3,7 +3,7 @@ import os
 import re
 from bs4 import BeautifulSoup
 import numpy as np
-
+import urllib.parse
 # ==========================================
 # CONFIGURATION DE L'ENVIRONNEMENT
 # ==========================================
@@ -56,6 +56,27 @@ def clean_integers(df, cols):
             df[col] = pd.to_numeric(df[col], errors='coerce').astype('Int64')
     return df
 
+def fix_fma_image_url(old_url):
+    """
+    transforme les anciennes URL
+    """
+    if pd.isna(old_url) or not isinstance(old_url, str):
+        return old_url
+    
+    img_type = None
+    if 'images/artists/' in old_url:
+        img_type = 'artist'
+        folder = 'artists'
+    elif 'images/albums/' in old_url:
+        img_type = 'album'
+        folder = 'albums'
+    
+    if img_type:
+        filename = old_url.split('/')[-1]
+        path_param = urllib.parse.quote(f"images/{folder}/{filename}")
+        return f"https://freemusicarchive.org/image/?file={path_param}&width=290&height=290&type={img_type}"
+    
+    return old_url
 # ==========================================
 # PROCESSUS PRINCIPAL DE NETTOYAGE
 # ==========================================
@@ -102,6 +123,9 @@ def run_cleaning():
         if 'artist_bio' in df_artists.columns:
             df_artists['artist_bio'] = df_artists['artist_bio'].apply(clean_html_tags)
         
+        if 'artist_image_file' in df_artists.columns:
+            df_artists['artist_image_file'] = df_artists['artist_image_file'].apply(fix_fma_image_url)
+        
         # Standardisation des formats temporels et numériques
         df_artists = clean_dates(df_artists, ['artist_date_created'])
         df_artists = clean_integers(df_artists, ['artist_active_year_begin', 'artist_active_year_end'])
@@ -112,16 +136,13 @@ def run_cleaning():
     print("Exploitation des données Albums...")
     if os.path.exists(os.path.join(INPUT_FOLDER, 'raw_albums.csv')):
         df_albums = pd.read_csv(os.path.join(INPUT_FOLDER, 'raw_albums.csv'), low_memory=False)
-        
-        # Déduplication des albums
+
         if 'album_id' in df_albums.columns:
             df_albums = df_albums.drop_duplicates(subset=['album_id'])
 
-        # Nettoyage des descriptions
-        if 'album_information' in df_albums.columns:
-            df_albums['album_information'] = df_albums['album_information'].apply(clean_html_tags)
+        if 'album_image_file' in df_albums.columns:
+            df_albums['album_image_file'] = df_albums['album_image_file'].apply(fix_fma_image_url)
             
-        # Standardisation des métriques et dates
         df_albums = clean_dates(df_albums, ['album_date_released', 'album_date_created'])
         df_albums = clean_integers(df_albums, ['album_tracks', 'album_listens', 'album_favorites', 'album_comments'])
         
@@ -167,19 +188,25 @@ def run_cleaning():
             
         df_tracks = flatten_multiindex_columns(df_tracks)
         
+        if 'track_image_file' in df_tracks.columns:
+            df_tracks['track_image_file'] = df_tracks['track_image_file'].apply(fix_fma_image_url)
+        
         if 'track_information' in df_tracks.columns:
             df_tracks['track_information'] = df_tracks['track_information'].apply(clean_html_tags)
 
-        # Typage fort des dates et entiers pour cohérence SQL
         df_tracks = clean_dates(df_tracks, ['track_date_created', 'track_date_recorded'])
         df_tracks = clean_integers(df_tracks, ['track_listens', 'track_favorites', 'track_comments', 'track_bit_rate', 'track_duration', 'track_number'])
         
         df_tracks.reset_index(names=['track_id'], inplace=True)
         
-        # Déduplication finale des pistes
         df_tracks = df_tracks.drop_duplicates(subset=['track_id'])
         
         df_tracks.to_csv(os.path.join(OUTPUT_FOLDER, 'clean_tracks.csv'), index=False)
+
+    # Vérification de présence du fichier utilisateur (souvent manuel ou externe)
+    user_file = os.path.join(OUTPUT_FOLDER, 'clean_user_fr.csv')
+    if not os.path.exists(user_file):
+        print(f"Note : '{user_file}' est absent. L'import des utilisateurs sera ignoré.")
 
     print(f"--- Fin du nettoyage. Données exportées vers : {OUTPUT_FOLDER} ---")
 

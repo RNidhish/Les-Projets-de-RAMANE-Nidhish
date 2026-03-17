@@ -129,7 +129,7 @@ CREATE TABLE _social_features(
 
 CREATE TABLE _image(
 	image_id SERIAL PRIMARY KEY,
-	image_file VARCHAR(255),
+	image_file TEXT,
 	track_id INT REFERENCES _track(track_id),
 	album_id INT REFERENCES _album(album_id),
 	artist_id INT REFERENCES _artist(artist_id)
@@ -141,15 +141,17 @@ CREATE TABLE _user(
 	user_password VARCHAR(255) NOT NULL,
 	user_email VARCHAR(255) NOT NULL,
     favorite_genre VARCHAR[],
-    af_a REAL NOT NULL,
-    af_d REAL NOT NULL,
-    af_e REAL NOT NULL,
-    af_i REAL NOT NULL,
-    af_l REAL NOT NULL,
-    af_s REAL NOT NULL,
-    af_t REAL NOT NULL,
-    af_v REAL NOT NULL,
-    langue VARCHAR
+    af_a REAL,
+    af_d REAL,
+    af_e REAL,
+    af_i REAL,
+    af_l REAL,
+    af_s REAL,
+    af_t REAL,
+    af_v REAL,
+    langue VARCHAR,
+    role VARCHAR(20),
+    favorite_genre_qcm_baptiste VARCHAR[256]
 );
 
 CREATE TABLE _temporal_features(
@@ -1713,3 +1715,25 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER trg_V_groups_members_delete
 INSTEAD OF DELETE ON V_groups_members
 FOR EACH ROW EXECUTE FUNCTION V_groups_members_delete();
+
+
+-- API USER
+DROP USER IF EXISTS api_user;
+CREATE USER api_user WITH PASSWORD 'TemaLeMotDePasse312';
+GRANT CONNECT ON DATABASE sae TO api_user;
+GRANT USAGE ON SCHEMA sae5 TO api_user;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA sae5 TO api_user;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA sae5 TO api_user;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA sae5 
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO api_user;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA sae5 
+GRANT USAGE, SELECT ON SEQUENCES TO api_user;
+
+-- RECOMMANDATION USER
+DROP USER IF EXISTS recommandation_user;
+CREATE USER recommandation_user WITH PASSWORD 'TemaLeMotDePasse112';
+GRANT CONNECT ON DATABASE sae TO recommandation_user;
+GRANT USAGE ON SCHEMA sae5 TO recommandation_user;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA sae5 TO recommandation_user;

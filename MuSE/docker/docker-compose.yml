@@ -13,13 +13,19 @@ services:
       - vol_sae_bdd:/var/lib/postgresql
     networks:
       - rezo_sae
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
   app:
     build: .
     container_name: sae_py
     ports:
       - "8000:8000"
     depends_on:
-      - db
+      db : 
+        condition: service_healthy
     environment:
       DB_HOST: db 
       DB_PORT: 5432
@@ -50,16 +56,19 @@ services:
       - rezo_sae
 
   frontend:
-      build:
-        context: ./client
-        dockerfile: Dockerfile
-      container_name: sae_react
-      ports:
-        - "3000:80"
-      depends_on:
-        - app
-      networks:
-        - rezo_sae
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: sae_react
+    ports:
+      - "3000:80"
+    # volumes:
+    #   - ./client:/app
+    #   - /app/node_modules
+    depends_on:
+      - app
+    networks:
+      - rezo_sae
 
 
 volumes:

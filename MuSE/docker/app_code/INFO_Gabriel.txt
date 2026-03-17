@@ -1,0 +1,17 @@
+question :
+
+avis/retour sur le docker
+
+dois t on préparer un fichiet pour tester les routes
+
+est ce que la docs fastapi suffit 
+
+
+à faire ? :
+
+user root ? pour le peuplement
+
+user update, ajout de l'update du mdp peut etre
+
+user delete, a voir pour delete un /me
+

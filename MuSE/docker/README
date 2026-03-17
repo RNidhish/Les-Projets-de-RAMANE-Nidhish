@@ -17,10 +17,16 @@ Pour fermer les containers :
 
     - Executer la commande docker-compose down
 
+Si erreur incompréhensible essayer de tout sup :
+    - Executer docker-compose down -v --rmi all
+
 Pour ajouter des scripts python:
     
     - Les ajoutés directement dans le dossier app_code
     - Les créer à la main dans vscode attacher au container sae_py
+
+Ajouter des librairie :
+    - Ajouter à la suite dans requirements.txt
 
 Pour executer un script python via vscode (requiert l'extension "Dev Containers"):
     
@@ -30,3 +36,8 @@ Pour executer un script python via vscode (requiert l'extension "Dev Containers"
     - Une fois dans le container changer de dossier et aller dans le dossier /usr/src/app/
     - Vous y retrouver tous les fichiers py présent dans le dossier app_code
     - pour executer un fichier, ouvrer un terminal dans vscode et lancer la commande python [nom du fichier à executer].py
+
+
+Pour relancer le que frontend :
+
+    docker compose stop frontend && docker compose rm -f frontend && docker compose build frontend && docker compose up -d frontend

@@ -70,7 +70,7 @@ def clear_schema_data(engine):
         try:
             tables = [
                 '_track_genres', '_track_info', '_track_artist', '_track', '_audio_feature', 
-                '_album_artist', '_album', '_prod', '_type', '_artist', 
+                '_album_artist', '_album', '_prod', '_type', '_artist_genre', '_artist', 
                 '_genre', '_publisher', '_composer', '_image',
                 '_track_tag', '_album_tag', '_artist_tag', '_tag',
                 '_artist_artist_member', '_artist_member', '_genre_parent',
@@ -228,31 +228,6 @@ def import_user_data(conn, user_data_path):
                 print(f"   -> {len(unique_platforms)} plateformes insérées: {unique_platforms}")
         
         # ==========================================
-        # 3. Insert basic user information into _user table
-        # ==========================================
-        # print("4. Insertion des utilisateurs de base...")
-        
-        # # Create user entries for each response
-        # user_data = []
-        # for idx in range(len(df_users)):
-        #     user_entry = {
-        #         'user_name': f"user_{idx+1:03d}",
-        #         'user_email': f"user_{idx+1:03d}@music-survey.com",
-        #         'user_password': 'survey123'  # Default password
-        #     }
-        #     user_data.append(user_entry)
-        
-        # # Insert users
-        # if user_data:
-        #     user_df = pd.DataFrame(user_data)
-        #     user_df.to_sql('_user', conn, schema=SCHEMA_NAME, if_exists='append', index=False)
-        #     print(f"   -> {len(user_data)} utilisateurs insérés")
-            
-        #     # Get the inserted user IDs for later use
-        #     inserted_users = pd.read_sql(f'SELECT user_id, user_name FROM "{SCHEMA_NAME}"."_user"', conn)
-        #     print(f"   -> Total utilisateurs en base: {len(inserted_users)}")
-        
-        # ==========================================
         # 4. Insert user responses
         # ==========================================
         print("5. Insertion des réponses utilisateurs...")
@@ -292,55 +267,44 @@ def import_user_data(conn, user_data_path):
             response_entry = {}
             
             # Map the columns based on your CSV structure
-            # "À quel moment écoutez-vous de la musique ?" -> user_response_why
             if 'À quel moment écoutez-vous de la musique ?' in df_users.columns:
                 response_entry['user_response_why'] = str(row['À quel moment écoutez-vous de la musique ?']) if not pd.isna(row['À quel moment écoutez-vous de la musique ?']) else 'Non spécifié'
             
-            # "Pourquoi écoutez-vous de la musique ?" -> user_response_frequency
             if 'Pourquoi écoutez-vous de la musique ?' in df_users.columns:
                 response_entry['user_response_frequency'] = str(row['Pourquoi écoutez-vous de la musique ?']) if not pd.isna(row['Pourquoi écoutez-vous de la musique ?']) else 'Non spécifié'
             
-            # "Quelle est la durée moyenne des musiques de vos playlists ?" -> user_response_avg_music_duration
             if 'Quelle est la durée moyenne des musiques de vos playlists ?' in df_users.columns:
                 duration_text = str(row['Quelle est la durée moyenne des musiques de vos playlists ?']) if not pd.isna(row['Quelle est la durée moyenne des musiques de vos playlists ?']) else 'Entre 2 et 4 minutes'
                 response_entry['user_response_avg_music_duration'] = duration_mapping.get(duration_text, 180)
             
-            # "Quelle importance accordez-vous à la langue des paroles ?" -> user_response_language_importance
             if 'Quelle importance accordez-vous à la langue des paroles ?' in df_users.columns:
                 lang_importance = str(row['Quelle importance accordez-vous à la langue des paroles ?']) if not pd.isna(row['Quelle importance accordez-vous à la langue des paroles ?']) else ''
                 response_entry['user_response_language_importance'] = 'Je préfère la musique' in lang_importance or 'J\'aime comprendre les paroles' not in lang_importance
             
-            # "La musique occupe-t-elle une place importante dans votre vie ?" -> user_response_music_importance
             if 'La musique occupe-t-elle une place importante dans votre vie ?' in df_users.columns:
                 music_imp = str(row['La musique occupe-t-elle une place importante dans votre vie ?']) if not pd.isna(row['La musique occupe-t-elle une place importante dans votre vie ?']) else 'Non'
                 response_entry['user_response_music_importance'] = music_imp.lower() == 'oui'
             
-            # "Aimez-vous découvrir de nouveaux artistes ?" -> user_response_new_discover
             if 'Aimez-vous découvrir de nouveaux artistes ?' in df_users.columns:
                 new_discover = str(row['Aimez-vous découvrir de nouveaux artistes ?']) if not pd.isna(row['Aimez-vous découvrir de nouveaux artistes ?']) else 'Non'
                 response_entry['user_response_new_discover'] = new_discover.lower() == 'oui'
             
-            # "Avez-vous déjà créé vos propres playlists ?" -> user_response_create_playlist
             if 'Avez-vous déjà créé vos propres playlists ?' in df_users.columns:
                 create_playlist = str(row['Avez-vous déjà créé vos propres playlists ?']) if not pd.isna(row['Avez-vous déjà créé vos propres playlists ?']) else 'Non'
                 response_entry['user_response_create_playlist'] = create_playlist.lower() == 'oui'
             
-            # "Écoutez-vous souvent vos chansons préférées en boucle ?" -> user_response_loop_listening
             if 'Écoutez-vous souvent vos chansons préférées en boucle ?' in df_users.columns:
                 loop_listening = str(row['Écoutez-vous souvent vos chansons préférées en boucle ?']) if not pd.isna(row['Écoutez-vous souvent vos chansons préférées en boucle ?']) else 'Non'
                 response_entry['user_response_loop_listening'] = loop_listening.lower() == 'oui'
             
-            # "🚹🚺 Genre" -> user_response_gender
             if '🚹🚺 Genre' in df_users.columns:
                 gender = str(row['🚹🚺 Genre']) if not pd.isna(row['🚹🚺 Genre']) else 'Non spécifié'
                 response_entry['user_response_gender'] = gender_mapping.get(gender, 'Non spécifié')
             
-            # "🧓 Dans quelle tranche d’âge vous situez-vous ?" -> user_response_age
             if '🧓 Dans quelle tranche d’âge vous situez-vous ?' in df_users.columns:
                 age_text = str(row['🧓 Dans quelle tranche d’âge vous situez-vous ?']) if not pd.isna(row['🧓 Dans quelle tranche d’âge vous situez-vous ?']) else '20 ans ou -'
                 response_entry['user_response_age'] = age_mapping.get(age_text, 20)
             
-            # "Situation ?" -> user_response_status
             if 'Situation ?' in df_users.columns:
                 status = str(row['Situation ?']) if not pd.isna(row['Situation ?']) else 'Non spécifié'
                 response_entry['user_response_status'] = status
@@ -590,7 +554,6 @@ def run_full_import():
         df_albums = pd.read_csv(os.path.join(CLEAN_FOLDER, 'clean_albums.csv'))
         df_features = pd.read_csv(os.path.join(CLEAN_FOLDER, 'clean_audio_features.csv'))
         df_tracks = pd.read_csv(os.path.join(CLEAN_FOLDER, 'clean_tracks.csv'), low_memory=False)
-        df_users = pd.read_csv(USER_DATA_FILE, encoding='utf-8')
     except FileNotFoundError as e:
         print(f"Erreur Critique : Fichier manquant {e}. Vérifiez l'exécution du script de nettoyage.")
         return
@@ -795,16 +758,66 @@ def run_full_import():
                 tg_df.to_sql('_track_genres', conn, schema=SCHEMA_NAME, if_exists='append', index=False)
                 conn.commit()
 
-        # Injection des Images
-        print("Exploitation de la table _image...")
-        if 'track_image_file' in df_tracks.columns:
-            imgs = df_tracks[['track_id', 'track_image_file']].dropna().rename(columns={'track_image_file': 'image_file'})
-            imgs = imgs.drop_duplicates()
-            if not imgs.empty:
-                imgs.to_sql('_image', conn, schema=SCHEMA_NAME, if_exists='append', index=False)
-                conn.commit()
+        # Injection du genre principal par artiste (_artist_genre)
+        print("Exploitation de la table _artist_genre (Calcul du genre principal)...")
+        if 'artist_id' in df_tracks.columns and 'track_genres' in df_tracks.columns:
+            if 'ta' in locals() and not ta.empty and 'tg_df' in locals() and not tg_df.empty:
+                # On joint les artistes de chaque piste (ta) avec le genre de la piste (tg_df)
+                artist_track_genres = ta.merge(tg_df[['track_id', 'genre_id']], on='track_id', how='inner')
+                
+                if not artist_track_genres.empty:
+                    # Compte de la fréquence de chaque genre par artiste
+                    genre_counts = artist_track_genres.groupby(['artist_id', 'genre_id']).size().reset_index(name='count')
+                    
+                    # Trie pour avoir les genres les plus fréquents en haut
+                    genre_counts = genre_counts.sort_values(by=['artist_id', 'count'], ascending=[True, False])
+                    
+                    # Première ligne de chaque artiste uniquement
+                    main_artist_genres = genre_counts.drop_duplicates(subset=['artist_id'], keep='first')
+                    
+                    artist_genre_db = main_artist_genres[['artist_id', 'genre_id']]
+                    
+                    if not artist_genre_db.empty:
+                        artist_genre_db.to_sql('_artist_genre', conn, schema=SCHEMA_NAME, if_exists='append', index=False)
+                        conn.commit()
+                        print(f"   -> {len(artist_genre_db)} genres principaux d'artistes insérés dans _artist_genre.")
 
-        # ---------------------------------------------------------
+        # Injection des Images
+        print("Exploitation de la table _image (Global)...")
+        
+        #Images des atistes
+        if 'artist_image_file' in df_artists.columns:
+            img_art = df_artists[['artist_id', 'artist_image_file']].dropna()
+            img_art = img_art.rename(columns={'artist_image_file': 'image_file'})
+            img_art = img_art[['artist_id', 'image_file']].drop_duplicates()
+            
+            if not img_art.empty:
+                img_art.to_sql('_image', conn, schema=SCHEMA_NAME, if_exists='append', index=False)
+                print(f"   -> {len(img_art)} images d'artistes insérées.")
+
+        #Images des albums
+        if 'album_image_file' in df_albums.columns:
+            img_alb = df_albums[['album_id', 'album_image_file']].dropna()
+            img_alb = img_alb.rename(columns={'album_image_file': 'image_file'})
+            img_alb = img_alb[['album_id', 'image_file']].drop_duplicates()
+            
+            if not img_alb.empty:
+                img_alb.to_sql('_image', conn, schema=SCHEMA_NAME, if_exists='append', index=False)
+                print(f"   -> {len(img_alb)} images d'albums insérées.")
+
+        #Images des tracks (on utilise la cover de l'album)
+        if 'album_id' in df_tracks.columns and 'album_image_file' in df_albums.columns:
+            track_album_link = df_tracks[['track_id', 'album_id']].dropna()
+            album_covers = df_albums[['album_id', 'album_image_file']].dropna()
+            merged_images = track_album_link.merge(album_covers, on='album_id', how='inner')
+            merged_images = merged_images.rename(columns={'album_image_file': 'image_file'})
+            img_tracks = merged_images[['track_id', 'image_file']].drop_duplicates()
+            
+            if not img_tracks.empty:
+                img_tracks.to_sql('_image', conn, schema=SCHEMA_NAME, if_exists='append', index=False)
+                print(f"   -> {len(img_tracks)} images de pistes insérées (via albums).")
+        
+        conn.commit()
         # Phase 3: Données Complémentaires (Tags, Social, Temporel)
         # ---------------------------------------------------------
         print("--- Début de l'importation des tables secondaires ---")
@@ -911,15 +924,17 @@ def run_full_import():
 
         # Hiérarchie des Genres
         print("3. Exploitation de la Hiérarchie des Genres...")
-        if os.path.exists(os.path.join(INPUT_FOLDER, 'genres.csv')):
-            df_g = pd.read_csv(os.path.join(INPUT_FOLDER, 'genres.csv'))
+        if os.path.exists(os.path.join(CLEAN_FOLDER, 'clean_genres.csv')):
+            df_g = pd.read_csv(os.path.join(CLEAN_FOLDER, 'clean_genres.csv'))
             if 'parent' in df_g.columns:
                 parents = df_g[['genre_id', 'parent']].dropna()
                 parents = parents[parents['parent'] != 0]
                 parents = parents.rename(columns={'parent': 'genre_parent_id'})
                 
-                valid_ids = get_id_map('_genre', 'genre_id', 'genre_id', engine).values()
-                parents = parents[parents['genre_id'].isin(valid_ids) & parents['genre_parent_id'].isin(valid_ids)]
+                # valid_ids = get_id_map('_genre', 'genre_id', 'genre_id', engine).values()
+                # parents = parents[parents['genre_id'].isin(valid_ids) & parents['genre_parent_id'].isin(valid_ids)]
+
+                print(parents)
                 
                 if not parents.empty:
                     parents.to_sql('_genre_parent', conn, schema=SCHEMA_NAME, if_exists='append', index=False)
@@ -983,7 +998,7 @@ def run_full_import():
             except:
                 df_echo = pd.read_csv(os.path.join(INPUT_FOLDER, 'echonest.csv'), index_col=0, header=[0, 1], low_memory=False)
             
-            df_echo = flatten_multiindex_columns(df_echo)
+            df_echo = flatten_multiindex_columns(df_echo).copy()
             df_echo.index.name = 'track_id'
             df_echo = df_echo.reset_index()
             
@@ -1085,12 +1100,15 @@ def run_full_import():
         # ---------------------------------------------------------
         # NEW PHASE: Import user data
         # ---------------------------------------------------------
-        import_user_data(conn, USER_DATA_FILE)
-        
-        # ---------------------------------------------------------
-        # PHASE: Link users to tracks based on preferences
-        # ---------------------------------------------------------
-        link_users_to_tracks(conn)
+        if os.path.exists(USER_DATA_FILE):
+            import_user_data(conn, USER_DATA_FILE)
+            
+            # ---------------------------------------------------------
+            # PHASE: Link users to tracks based on preferences
+            # ---------------------------------------------------------
+            link_users_to_tracks(conn)
+        else:
+            print(f"   [Info] Fichier utilisateur {USER_DATA_FILE} non trouvé. Import ignoré.")
 
     # Finalisation
     update_sequences(engine)
