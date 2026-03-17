@@ -11,6 +11,7 @@ CREATE SEQUENCE IF NOT EXISTS idAttr_seq START 1;   -- increment pour attraction
 CREATE SEQUENCE IF NOT EXISTS idPresta_seq START 1; -- increment pour prestation
 CREATE SEQUENCE IF NOT EXISTS idAvis_seq START 1;   -- increment pour avis
 CREATE SEQUENCE IF NOT EXISTS idFact_seq START 1;   -- increment pour facturation
+CREATE SEQUENCE IF NOT EXISTS idMsg_seq START 1;   -- increment pour tachatormessage
 
 /* --------------- PEUPLEMENT DES TABLES --------------- */
 
@@ -40,26 +41,28 @@ INSERT INTO _adresse (identifiant_adr, ville, codePostal, numRue, nomRue)
 
 
 -- INSERT Table Compte {Abstract}
-INSERT INTO _compte (code_C, motDePasse_C, nom_C, prenom_C, tel_C, email_C, identifiant_adr, cptMembre)
-              VALUES (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$l2UjK7.nm93dCAaRmWHLXOxv.PNineO0LayglvrrR1E51GssI4K8.', 'DUPONT', 'Jean', '+33612345678', 'rdlnk@example.com','ADR-1', TRUE),
-                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$F5wJdMmppwHFHSVpw.RnjOki7ZIJbnmIN2nHtkXhLyjK/JLZyqHwK', 'PERIAUT', 'Baptiste', '+33632154687', 'bp@gmail.com','ADR-5', true),
-                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$YDMdPkYR0IiPkVeK8KrYM.6ZQQXsjDnj9xC9jC46Roi9Hc0SunPNy', 'CORTEZ', 'Matheo', '+33626745867', 'mc@gmail.com','ADR-2', TRUE),
-                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$3k/Cn6SW6qWkss1Hoo9OWOD5GrHlhiudnoI./9hoPyflm6Rg1afta', 'PERIAUT', 'Alexis', '+33712345678', 'ap@gmail.com', 'ADR-4', True),   
-                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$G7d0rYtmMpOBgjZaavHxpuBCcNGIeEXy9z3rOyPYfp/JCKIc80BBO', 'ROUGE', 'Croix', '+3336370928', 'contact@rouge.com','ADR-3', FALSE),           
-                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$UI.gXCo4ZUR6SwaLLXv4JO4nfJRcUUwrCoCiwcq657QN2PIYgGl.i', 'BLANCHE', 'Ville','+33698360428', 'contact@la-ville-blanche.com','ADR-3', FALSE),  
-                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$AEro4WKnKN.lYgXCEt.RoOpjQBwro8hrGdEGHgA1sDpcE8B0rSmpC', 'FERNAND', 'Jerôme', '+33236960428', 'contact@Jerome.com','ADR-3', FALSE),
-                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$PTTx3gt.EsREd.o1wpVNqOf1OEtlLGC7Nuti512e.94UAAcbnMOha', 'PINSON', 'Agnès', '+33239450482', 'contact@planetekayak.com','ADR-7', FALSE),
-                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$P6sY2oO.jSI6tCfaFZ5.c.IVLgnND2UFeXES5dMalm7YMW1iknLQG', 'LE BIHAN', 'Paul', '+33986270428', 'contact@lannion.com','ADR-8', FALSE),
-                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$mSxLFr1iarIK6wTCtVeU9OtW6L9LALqOa7QkEpqBLfU76AGby1zzq', 'ASTERIX', 'Village', '+33296370428', 'contact@asterix.com','ADR-3', FALSE)
+INSERT INTO _compte (code_C, motDePasse_C, nom_C, prenom_C, tel_C, email_C, identifiant_adr, cptMembre,cleAPI)
+              VALUES (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$l2UjK7.nm93dCAaRmWHLXOxv.PNineO0LayglvrrR1E51GssI4K8.', 'DUPONT', 'Jean', '+33612345678', 'rdlnk@example.com','ADR-1', TRUE,'12345-abcde-67890-fghij'),
+                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$F5wJdMmppwHFHSVpw.RnjOki7ZIJbnmIN2nHtkXhLyjK/JLZyqHwK', 'PERIAUT', 'Baptiste', '+33632154687', 'bp@gmail.com','ADR-5', true,'a1b2c3d4-e5f6-7890-ghij-klmnopqrst'),
+                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$YDMdPkYR0IiPkVeK8KrYM.6ZQQXsjDnj9xC9jC46Roi9Hc0SunPNy', 'CORTEZ', 'Matheo', '+33626745867', 'mc@gmail.com','ADR-2', TRUE,'xyz-98765-abc-43210-defgh'),
+                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$3k/Cn6SW6qWkss1Hoo9OWOD5GrHlhiudnoI./9hoPyflm6Rg1afta', 'PERIAUT', 'Alexis', '+33712345678', 'ap@gmail.com', 'ADR-4', True,'qwerty-12345-asdfg-67890-zxcvb'),
+                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$G7d0rYtmMpOBgjZaavHxpuBCcNGIeEXy9z3rOyPYfp/JCKIc80BBO', 'ROUGE', 'Croix', '+33363709289', 'contact@rouge.com','ADR-3', FALSE,'1a2b3c4d5e6f7g8h9i0j'),
+                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$UI.gXCo4ZUR6SwaLLXv4JO4nfJRcUUwrCoCiwcq657QN2PIYgGl.i', 'BLANCHE', 'Ville','+33698360428', 'contact@la-ville-blanche.com','ADR-3', FALSE,'apikey-1111-2222-3333-4444'),
+                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$AEro4WKnKN.lYgXCEt.RoOpjQBwro8hrGdEGHgA1sDpcE8B0rSmpC', 'FERNAND', 'Jerôme', '+33236960428', 'contact@Jerome.com','ADR-3', FALSE,'token-abc123-def456-ghi789'),
+                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$PTTx3gt.EsREd.o1wpVNqOf1OEtlLGC7Nuti512e.94UAAcbnMOha', 'PINSON', 'Agnès', '+33239450482', 'contact@planetekayak.com','ADR-7', FALSE,'key-1234-5678-9012-3456'),
+                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$P6sY2oO.jSI6tCfaFZ5.c.IVLgnND2UFeXES5dMalm7YMW1iknLQG', 'LE BIHAN', 'Paul', '+33986270428', 'contact@lannion.com','ADR-8', FALSE,'secret-9876-5432-1098-7654'),
+                     (CONCAT('COMPTE-',nextval('idC_seq')), '$2y$10$mSxLFr1iarIK6wTCtVeU9OtW6L9LALqOa7QkEpqBLfU76AGby1zzq', 'ASTERIX', 'Village', '+33296370428', 'contact@asterix.com','ADR-3', FALSE,'api-xyz-1234-5678-90ab-cdef')
 ;           
-
+INSERT INTO _compte (code_C, motDePasse_C, nom_C, prenom_C, cptMembre,cleAPI)
+              VALUES ('COMPTE-0', 'Anonyme', 'Anonyme', 'Anonyme', TRUE,'key-1a2b3c4d5e6f7g8h9i0j');
 
 -- INSERT Table Compte Membre
 INSERT INTO _compteMembre (identifiant_M, pseudo)
               VALUES ('COMPTE-1', 'LeBeurre22'),
                      ('COMPTE-2', 'Binkling'),
                      ('COMPTE-3', 'Loco'),
-                     ('COMPTE-4', 'Phillipe Etchebest')
+                     ('COMPTE-4', 'Phillipe Etchebest'),
+                     ('COMPTE-0', 'Anonyme')
 ;
 
 
@@ -100,7 +103,7 @@ INSERT INTO _type(typeOffre,prix_Type)
 
 -- INSERT Table Offre {Abstract}
 -- (sans date de modification)
-INSERT INTO _offre (identifiant_O, categorie, denominationPro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, datePubli, nbBlackList, identifiant_adr, code_CP, typeOffre, aUneImage_O)
+INSERT INTO _offre (identifiant_O, categorie, denominationPro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, nbJourEnLigne, dateEnligne, dateHorsLigne, datePubli, nbBlackList, identifiant_adr, code_CP, typeOffre)
               VALUES (CONCAT('OFFRE-',nextval('idOff_seq')), 'Restaurant', 'SARL La Ville Blanche', 'La Ville Blanche',
                      'La Ville Blanche, en plein cœur du Trégor, non loin de la côte de Granit Rose vous accueille pour le plaisir des papilles. ',
                      'Ce petit corps de ferme repris par la famille Jaguin est devenu au fil du temps une Maison de renom. D''aventures en aventures, la passion de cette cuisine s''est maintenant transmise, des souvenirs et des moments se sont déroulés dans cette Maison symbolique de Bretagne. Gorgé d''histoire, venez continuer de l''écrire avec Maud et Yvan Guglielmetti.',
@@ -108,60 +111,60 @@ INSERT INTO _offre (identifiant_O, categorie, denominationPro_O, titre, resume, 
               'contact@la-ville-blanche.com',
               'https://la-ville-blanche.com/',
               4.5, 753, 26.0, 
-              FALSE, TRUE, TRUE, 
+              FALSE, TRUE, TRUE, 15, '2022-01-01', NULL,
               '2022-01-01',
               3, 
               'ADR-7', 
-              'COMPTE-6', 'Premium', false)
+              'COMPTE-6', 'Premium')
 ;
 -- (avec date de modification)
-INSERT INTO _offre (identifiant_O, categorie, denominationPro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, datePubli, dateModif, nbBlackList, identifiant_adr, code_CP, typeOffre, aUneImage_O)
+INSERT INTO _offre (identifiant_O, categorie, denominationPro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, nbJourEnLigne, dateEnligne, dateHorsLigne, datePubli, dateModif, nbBlackList, identifiant_adr, code_CP, typeOffre)
               VALUES (CONCAT('OFFRE-',nextval('idOff_seq')), 'Activité', 'Planète Kayak', 'Qui m''aime me suive',
                  'Montrer que l''on peut réaliser localement de belles balades à vélo, en empruntant de petites routes tranquilles et sans trop de montées',
                  'Les sorties sont volontairement limitées entre 15 km et 20 km pour permettre à un large public familial de se joindre à nous. A partir de 6 ou 7 ans, un enfant à l''aise sur son vélo, peut en général parcourir une telle distance sans problème : le rythme est suffisamment lent (adapté aux plus faibles), avec des pauses, et le fait d''être en groupe est en général un bon stimulant pour les enfants ... et les plus grands ! Les plus jeunes peuvent aussi participer en charrette, sur un siège vélo ou bien avec une barre de traction. ',
               '0272986482','contact@planetekayak.com', 'http://planetekayak.com/', 
               4, 753, 0, 
-              FALSE, FALSE, TRUE, 
+              FALSE, FALSE, TRUE, 8, '2023-05-05',  NULL,
               '2023-02-05', '2023-05-05', 
               0, 
               'ADR-8', 
-              'COMPTE-8', 'Premium', true),
+              'COMPTE-8', 'Premium'),
 
               (CONCAT('OFFRE-',nextval('idOff_seq')), 'Visite', ' Mairie de Lannion', 'Découverte du centre-ville historique de Lannion', 
               'Découvrez l''archipel des Sept-Îles, la plus grande réserve ornithologique de France, à bord d''une vedette ou d''un bateau de la Ligue de Protection des Oiseaux',
               'Les Vedettes des 7 Iles proposent des excursions et des visites commentées vers l''archipel des Sept-Iles, au départ de Perros-Guirec. Le site est protégé et l''accès aux îles réglementé, mais vous pourrez néanmoins fouler le sol de l''Île-aux-Moines et admirer les autres îles depuis le bateau. Les 7 îles sont un véritable sanctuaire pour les oiseaux marins, notamment les goélands, les fous de Bassan et les macareux.',
               '0296466422', 'contact@visitelannion.com', 'http://lannion.com/', 
               5, 753, 0, 
-              TRUE, FALSE, TRUE, 
+              TRUE, FALSE, TRUE, 1, '2023-09-01', NULL,
               '2023-09-01', '2023-09-02', 
               0, 
               'ADR-8', 
-              'COMPTE-9', 'Standard', true),
+              'COMPTE-9', 'Standard'),
 
               (CONCAT('OFFRE-',nextval('idOff_seq')), 'Spectacle', 'La Magie des arbres', 'La Magie des arbres',
               'Sur le site exceptionnel de la plage de Tourony, au cœur de la côte de Granit rose, ce festival concert son et lumière se déroule dans les arbres les 26 et 27 août.',
               'Venez découvrir la Magie des arbres dans ce site exceptionnel de la côte de Granit rose : première partie musicale autour du Bagad de Perros-Guirec, puis, à la nuit tombée, assistez au son et lumière avec la projection sur des voiles de grands mâts tendues dans les arbres. Ce spectacle mêlant effets pyrotechniques, lumières et musique, vous entraînera dans un univers exceptionnel.',
               '0239450482','arbre@gmail.com', 'http://lannion.com/',
               3.5, 753, 5,
-              FALSE, FALSE, TRUE,
-              '2023-07-15', '2023-08-02',
+              FALSE, FALSE, FALSE, 2, NULL, '2024-11-02',
+              '2023-07-15', '2024-11-02',
               0,
               'ADR-8',
-              'COMPTE-9', 'Standard',true),
+              'COMPTE-9', 'Standard'),
 
               (CONCAT('OFFRE-',nextval('idOff_seq')), 'Parc d''attractions', 'Le Village Gaulois', 'Un Village Gaulois pour l''Afrique',
               'Un lieu magique pour s''évader, s''amuser, s''instruire en famille ou entre amis.',
               'Les visiteurs de ce parc d''attractions sont accueillis par des personnes de tous coeurs...',
               '0296918395', 'contact@asterix.com', 'https://www.levillagegaulois.org/php/home.php',
               4.5, 753, 0,
-              FALSE, FALSE, TRUE,
-              '2021-06-15', '2024-05-09',
+              FALSE, FALSE, TRUE, 3, '2024-11-09', '2024-11-03',
+              '2021-06-15', '2024-11-09',
               2,
               'ADR-6',
-              'COMPTE-10', 'Premium', true)
+              'COMPTE-10', 'Premium')
 ;
 -- (sans date de modification)
-INSERT INTO _offre (identifiant_O, categorie, denominationPro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, datePubli, nbBlackList, identifiant_adr, code_CP, typeOffre, aUneImage_O)
+INSERT INTO _offre (identifiant_O, categorie, denominationPro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, nbJourEnLigne, dateEnligne, dateHorsLigne, datePubli, nbBlackList, identifiant_adr, code_CP, typeOffre)
               VALUES (CONCAT('OFFRE-',nextval('idOff_seq')), 'Restaurant', 'LES RESTOS DU CŒUR CÔTES D''ARMOR', 'Les restaurants du coeur, Les relais du coeur',
                      'Depuis la création de l''association par Coluche en 1985, des dizaines de milliers de bénévoles des Restos du Cœur luttent contre la pauvreté et l''exclusion sous toutes ses formes.',
                      'Ateliers et jardins d''insertion, accès au logement et hébergements d''urgence, maraudes, camions et points repas chauds, Restos bébés du Cœur, départs en vacances, accès à la culture et aux loisirs, ateliers d''accompagnement scolaire et de lutte contre l''illettrisme, actions d''inclusion numérique, conseils budgétaires, accès à la justice et aux droits, soutien à la recherche d''emploi (SRE) et microcrédit personnel, etc.',
@@ -169,11 +172,11 @@ INSERT INTO _offre (identifiant_O, categorie, denominationPro_O, titre, resume, 
               'contact@rouge.com',
               'https://ad22.restosducoeur.org/centres-departementaux/centre-de-lannion/',
               4.5, 1806, 0, 
-              FALSE, TRUE, TRUE, 
+              FALSE, TRUE, TRUE, 24, '2022-01-01', NULL,
               '2022-01-01',
-              3, 
+              0, 
               'ADR-3', 
-              'COMPTE-5', 'Gratuite', true)
+              'COMPTE-5', 'Gratuite')
 ;
 
 
@@ -200,7 +203,10 @@ INSERT INTO _option (libelle_Opt, prix_Opt)
 
 -- INSERT Table Information sur l'Option (table association)
 INSERT INTO _InfoOption (semaineLancement_Opt, duree_Opt, identifiant_Opt, identifiant_O)
-              VALUES ('2024-10-21', 1, 2, 'OFFRE-3')
+              VALUES ('2024-10-21', 1, 2, 'OFFRE-3'),
+                     ('2023-12-18', 4, 1, 'OFFRE-3'),
+                     ('2024-11-04', 1, 1, 'OFFRE-1'),
+                     ('2024-11-18', 1, 2, 'OFFRE-1')
 ;
 -- (sans semaine de lancement)
 INSERT INTO _InfoOption (duree_Opt, identifiant_Opt, identifiant_O)
@@ -241,17 +247,19 @@ INSERT INTO _image(urlImg)
                      ('https://www.sekoiacity.fr/wp-content/uploads/2019/12/sekoia-city-arbre.jpg'),
                      ('https://www.cotesdarmor.com/uploads/2020/11/Perros-guirec_2006-06_ile-aux-moines_guillaume-lecuillier.jpg'),
                      ('https://static.actu.fr/uploads/2022/03/dd9206ff0a326c1a206ff0a3285a20v-960x640.jpg'),
-                     ('https://api.cloudly.space/resize/cropratio/360/360/75/aHR0cHM6Ly9jZHQyMi5tZWRpYS50b3VyaW5zb2Z0LmV1L3VwbG9hZC9MYS1WaWxsZS1CbGFuY2hlLS00LS5qcGc=/image.webp')
+                     ('https://api.cloudly.space/resize/cropratio/360/360/75/aHR0cHM6Ly9jZHQyMi5tZWRpYS50b3VyaW5zb2Z0LmV1L3VwbG9hZC9MYS1WaWxsZS1CbGFuY2hlLS00LS5qcGc=/image.webp'),
+                     ('https://www.baiedesaintbrieuc.com/wp-content/uploads/2022/07/velo-06-23-5-1840x880-1693838957.jpg')
 ;   
 
 
 -- INSERT Table Illustre (table de l'association _offre et _image)
 INSERT INTO _illustre(identifiant_O,urlImg)
-              VALUES ('OFFRE-2','https://planetekayak.fr/wp-content/uploads/2016/08/P6130152-Planete-Kayak-510x382.jpg'),
-                     ('OFFRE-4','https://www.sekoiacity.fr/wp-content/uploads/2019/12/sekoia-city-arbre.jpg'),
-                     ('OFFRE-5','https://parcduradome.com/wp-content/uploads/2023/02/illustration_parc-768x453.jpg'),
-                     ('OFFRE-6','https://www.lannion.bzh/images/2023/th-320x240-logo_restos_du_coeur_ad_22_cotes_armor_classique.png'),
-                     ('OFFRE-3','https://www.cotesdarmor.com/uploads/2020/11/Perros-guirec_2006-06_ile-aux-moines_guillaume-lecuillier.jpg')
+              VALUES ('OFFRE-2', 'https://www.baiedesaintbrieuc.com/wp-content/uploads/2022/07/velo-06-23-5-1840x880-1693838957.jpg'),
+                     ('OFFRE-4', 'https://www.sekoiacity.fr/wp-content/uploads/2019/12/sekoia-city-arbre.jpg'),
+                     ('OFFRE-5', 'https://parcduradome.com/wp-content/uploads/2023/02/illustration_parc-768x453.jpg'),
+                     ('OFFRE-6', 'https://www.lannion.bzh/images/2023/th-320x240-logo_restos_du_coeur_ad_22_cotes_armor_classique.png'),
+                     ('OFFRE-3', 'https://www.cotesdarmor.com/uploads/2020/11/Perros-guirec_2006-06_ile-aux-moines_guillaume-lecuillier.jpg'),
+                     ('OFFRE-1', 'https://static.actu.fr/uploads/2022/03/dd9206ff0a326c1a206ff0a3285a20v-960x640.jpg')
 ;
 
 
@@ -408,7 +416,7 @@ INSERT INTO _tagVisite (tagVisite)
                      ('Nautique'),                 -- Offre 5
                      ('Atelier'),                  -- Offre 7
                      ('Urbain'),                   -- Offre 13
-                     ('Culturel')                 -- Offre 14
+                     ('Culturel')                  -- Offre 14
 ;
 
 
@@ -468,11 +476,25 @@ INSERT INTO _assigner(identifiant_O, identifiant_HOR)
 ;
 
 --INSERT Table avis 
+-- (sans estLu)
 INSERT INTO _avis(identifiant_A, auteur, commentaire, dateRedaction, dateVisite, typeVisite, titre_A, identifiant_O, aUneImage_A)
               VALUES (CONCAT('AVIS-',nextval('idAvis_seq')), 'COMPTE-1', 'Manque de beurre dans les plats','2024-10-21','2024-10-19','Solo','Plus de beurre !' , 'OFFRE-1', true),
-                     (CONCAT('AVIS-',nextval('idAvis_seq')), 'COMPTE-2', 'Pour un repas de 2 et 3 enfants, ce fut plus que moyens...Il nous a fallut attendre de recevoir la carte. Après une heure sans voir la couleur de nos plats, nous avons decider de partir. De nombreux clients ne devraient en patir sur lefficacite du service a table...','2023-03-10','2023-03-07','Famille','Lamentable', 'OFFRE-1', false),
-                     (CONCAT('AVIS-',nextval('idAvis_seq')), 'COMPTE-3', 'Etablissement plutot acceuillant et chaleureux, plats servis rapidement !','2024-07-16','2024-07-12','Amis','Bonne suprise', 'OFFRE-1', false),
-                     (CONCAT('AVIS-',nextval('idAvis_seq')), 'COMPTE-4', 'Pas le meilleure mais matière à sameliorer','2022-11-01','2022-10-27','Affaires','Plutot bon','OFFRE-1', true)
+                     (CONCAT('AVIS-',nextval('idAvis_seq')), 'COMPTE-3', 'UN RESTO DE MERDE NE MERITE MÊME PAS D''EXISTER!','2024-07-16','2024-07-12','Solo','NUUUUULLLLLL', 'OFFRE-1', false),
+                     (CONCAT('AVIS-',nextval('idAvis_seq')), 'COMPTE-4', 'Pas le meilleure mais matière à sameliorer','2022-11-01','2022-10-27','Affaires','Plutot bon','OFFRE-1', true),
+                     (CONCAT('AVIS-',nextval('idAvis_seq')), 'COMPTE-2', 'Une course agréable, surplombée d''un soleil. Une incroyable sortie', '2024-09-15', '2024-09-12', 'Solo', 'Superbe sortie', 'OFFRE-2', false),
+                     (CONCAT('AVIS-',nextval('idAvis_seq')), 'COMPTE-2', 'Une très belle ville historique', '2023-05-15', '2023-05-12', 'Amis', 'À faire', 'OFFRE-3', false),
+                     (CONCAT('AVIS-',nextval('idAvis_seq')), 'COMPTE-1', 'Un spectacle sympa mais sans plus', '2023-09-15', '2023-09-12', 'Famille', 'Mid tier', 'OFFRE-4', false),
+                     (CONCAT('AVIS-',nextval('idAvis_seq')), 'COMPTE-2', 'J''ai passé un superbe moment. Dommage qu''il a brûlé', '2023-09-26', '2023-09-26', 'Amis', 'Excellent', 'OFFRE-4', false)
+;
+-- (avec estLu)
+INSERT INTO _avis(identifiant_A, auteur, commentaire, dateRedaction, dateVisite, typeVisite, titre_A, identifiant_O, aUneImage_A, estLu)
+             VALUES (CONCAT('AVIS-',nextval('idAvis_seq')), 'COMPTE-2', 'Pour un repas de 2 et 3 enfants, ce fut plus que moyens...Il nous a fallut attendre de recevoir la carte. Après une heure sans voir la couleur de nos plats, nous avons decider de partir. De nombreux clients ne devraient en patir sur lefficacite du service a table...','2023-03-10','2023-03-07','Famille','Lamentable', 'OFFRE-1', false, true),
+                    (CONCAT('AVIS-',nextval('idAvis_seq')), 'COMPTE-3', 'First','2021-06-15','2021-06-15','Solo','FIRST', 'OFFRE-5', false, false)
+;
+
+--INSERT Table ReponseAvis (table de l'association _avis et _comptePro)
+INSERT INTO _ReponseAvis(code_CP,identifiant_A,commentaire_R,dateRedaction)
+              VALUES ('COMPTE-6','AVIS-8','Bonjour, nous sommes vraiment navré de voir que notre service n''était pas à la hauteur de votre attente. N''hésitez pas à repasser, nous avons améliorer notre travail d''equipe.','2024-10-24')
 ;
 
 --INSERT Table est liée (table de l'association _avis et _image)
@@ -481,6 +503,48 @@ INSERT INTO _estliee(identifiant_A,  urlImg)
                      ('AVIS-4', 'https://api.cloudly.space/resize/cropratio/360/360/75/aHR0cHM6Ly9jZHQyMi5tZWRpYS50b3VyaW5zb2Z0LmV1L3VwbG9hZC9MYS1WaWxsZS1CbGFuY2hlLS00LS5qcGc=/image.webp')
 ;
 
+-- INSERT Table MettrePouce (table association)
+INSERT INTO _mettrePouce(estPositif, identifiant_M, identifiant_A)
+              VALUES (true, 'COMPTE-1', 'AVIS-1'),
+                     (false, 'COMPTE-1', 'AVIS-8'),
+                     (false, 'COMPTE-2', 'AVIS-1')
+;
+
+-- INSERT Table Facturation (table association)
+INSERT INTO _facturation(identifiant_Fact, identifiant_O, code_CP, montant, dateFacture, nbJourEnLigne)
+              VALUES (CONCAT('FACT-2023-',nextval('idFact_seq')), 'OFFRE-1', 'COMPTE-6' , 103.54, '2023-05-01', 31),
+                     (CONCAT('FACT-2023-',nextval('idFact_seq')), 'OFFRE-2', 'COMPTE-8' , 83.5, '2023-06-01', 25),
+                     (CONCAT('FACT-2024-',nextval('idFact_seq')), 'OFFRE-3', 'COMPTE-9' , 48.43, '2024-12-01', 29),
+                     (CONCAT('FACT-2024-',nextval('idFact_seq')), 'OFFRE-1', 'COMPTE-6' , 121.88, '2024-12-01', 29),
+                     (CONCAT('FACT-2024-',nextval('idFact_seq')), 'OFFRE-2', 'COMPTE-8' , 96.86, '2024-12-01', 29),
+                     (CONCAT('FACT-2024-',nextval('idFact_seq')), 'OFFRE-4', 'COMPTE-9' , 3.34, '2024-12-01', 1),
+                     (CONCAT('FACT-2024-',nextval('idFact_seq')), 'OFFRE-5', 'COMPTE-10' , 76.82, '2024-12-01', 23),
+                     (CONCAT('FACT-2024-',nextval('idFact_seq')), 'OFFRE-6', 'COMPTE-5' , 0, '2024-12-01', 24)                     
+;
+
+-- INSERT Table Signale (table de l'association _avis et _compte)
+INSERT INTO _signale(code_C, identifiant_A)
+              VALUES ('COMPTE-1','AVIS-2'),
+                     ('COMPTE-4','AVIS-2'),  
+                     ('COMPTE-10','AVIS-9'),
+                     ('COMPTE-2','AVIS-9')                   
+;
+
+-- INSERT Table _TchatatorUtilisateur
+INSERT INTO _TchatatorUtilisateur (cleAPI, typeUtilisateur, statut) VALUES
+    ('xyz-98765-abc-43210-defgh', 'client', 'actif'),
+    ('1a2b3c4d5e6f7g8h9i0j', 'professionnel', 'actif'),
+    ('apikey-1111-2222-3333-4444', 'professionnel', 'actif'),
+    ('a1b2c3d4-e5f6-7890-ghij-klmnopqrst', 'client', 'actif')
+;
+
+-- INSERT Table TchatatorMessage
+INSERT INTO _TchatatorMessage (identifiant_msg, message, expediteur, destinataire, date_envoi, date_modification, estLu, estSupprime) VALUES
+    (CONCAT('MSG-',nextval('idMsg_seq')), 'Bonjour, nous horaires d''ouvertures sont indiqués sur notre page d''offre', '1a2b3c4d5e6f7g8h9i0j', 'xyz-98765-abc-43210-defgh', '2024-11-03 17:10:24', CURRENT_DATE, true, false),
+    (CONCAT('MSG-',nextval('idMsg_seq')), 'Vous êtes ouverts quand ?', 'xyz-98765-abc-43210-defgh', '1a2b3c4d5e6f7g8h9i0j', '2024-12-27 17:10:24', NULL, false, false),
+    (CONCAT('MSG-',nextval('idMsg_seq')), 'Vous êtes un escroc', 'a1b2c3d4-e5f6-7890-ghij-klmnopqrst', 'apikey-1111-2222-3333-4444', '2024-09-10 10:29:24', '2024-09-10 10:32:00', false, true),
+    (CONCAT('MSG-',nextval('idMsg_seq')), 'Avez-vous des questions ?', 'apikey-1111-2222-3333-4444', 'a1b2c3d4-e5f6-7890-ghij-klmnopqrst', '2024-09-10 10:29:24', '2025-01-01 00:00:01', false, true)
+;
 
 /* --------------- TRIGGER SUR INSERT --------------- */
 
@@ -496,6 +560,15 @@ BEGIN
     VALUES (idOff, 'Restaurant', new.denominationPro_O, new.titre, new.resume, new.description, new.coordTel_O, new.email_O, new.siteWeb, new.note, new.nombreAvis, new.tarifsMin, new.alaUne, new.enRelief, new.enligne, new.datePubli, new.dateModif, new.nbBlackList, idAdr, new.code_CP, new.typeOffre);
   INSERT INTO _offreRestaurant (identifiant_OR, gammePrix)
     VALUES (idOff, new.gammePrix);
+  
+  IF new.enligne = true THEN
+    UPDATE _offre SET dateEnligne = CURRENT_DATE
+      WHERE _offre.identifiant_O = idOff;
+  END IF;
+  
+--  INSERT INTO facturation(identifiant_O)
+--      VALUES (idOff);
+     
   RETURN new;
 END;
 $$ language 'plpgsql';
@@ -519,6 +592,12 @@ BEGIN
     VALUES (idOff, 'Visite', new.denominationPro_O, new.titre, new.resume, new.description, new.coordTel_O, new.email_O, new.siteWeb, new.note, new.nombreAvis, new.tarifsMin, new.alaUne, new.enRelief, new.enligne, new.datePubli, new.dateModif, new.nbBlackList, idAdr, new.code_CP, new.typeOffre);
   INSERT INTO _offreVisite (identifiant_OV, duree_Vis, guidee)
     VALUES (idOff, new.duree_Vis, new.guidee);
+    
+  IF new.enligne = true THEN
+    UPDATE _offre SET dateEnligne = CURRENT_DATE
+      WHERE _offre.identifiant_O = idOff;
+  END IF;
+      
   RETURN new;
 END;
 $$ language 'plpgsql';
@@ -531,7 +610,7 @@ execute procedure offreVisite_insert();
 
 
 -- Trigger sur vue offreParc 
-create or replace function offreParc_insert() returns trigger as $$ -- ...
+create or replace function offreParc_insert() returns trigger as $$
 DECLARE
   idOff VARCHAR(20) = CONCAT('OFFRE-',nextval('idOff_seq'));
   idAdr VARCHAR(20) = CONCAT('ADR-',nextval('idAdr_seq'));
@@ -539,9 +618,15 @@ BEGIN
   INSERT INTO _adresse (identifiant_adr, ville, codePostal, numRue, nomRue, complementAdr)
     VALUES (idAdr, UPPER(new.ville), new.codePostal, new.numRue, new.nomRue, new.complementAdr);
   INSERT INTO _offre (identifiant_O, categorie, denominationPro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, datePubli, dateModif, nbBlackList, identifiant_adr, code_CP, typeOffre)
-    VALUES (idOff, 'Parc d''attraction', new.denominationPro_O, new.titre, new.resume, new.description, new.coordTel_O, new.email_O, new.siteWeb, new.note, new.nombreAvis, new.tarifsMin, new.alaUne, new.enRelief, new.enligne, new.datePubli, new.dateModif, new.nbBlackList, idAdr, new.code_CP, new.typeOffre);
+    VALUES (idOff, 'Parc d''attractions', new.denominationPro_O, new.titre, new.resume, new.description, new.coordTel_O, new.email_O, new.siteWeb, new.note, new.nombreAvis, new.tarifsMin, new.alaUne, new.enRelief, new.enligne, new.datePubli, new.dateModif, new.nbBlackList, idAdr, new.code_CP, new.typeOffre);
   INSERT INTO _offreParc (identifiant_OP, nbAttraction)
     VALUES (idOff, new.nbAttraction);
+    
+  IF new.enligne = true THEN
+    UPDATE _offre SET dateEnligne = CURRENT_DATE
+      WHERE _offre.identifiant_O = idOff;
+  END IF;
+      
   RETURN new;
 END;
 $$ language 'plpgsql';
@@ -565,6 +650,12 @@ BEGIN
     VALUES (idOff, 'Spectacle', new.denominationPro_O, new.titre, new.resume, new.description, new.coordTel_O, new.email_O, new.siteWeb, new.note, new.nombreAvis, new.tarifsMin, new.alaUne, new.enRelief, new.enligne, new.datePubli, new.dateModif, new.nbBlackList, idAdr, new.code_CP, new.typeOffre);
   INSERT INTO _offreSpectacle (identifiant_OS, duree_S, capaciteAccueil)
     VALUES (idOff, new.duree_S, new.capaciteAccueil);
+    
+  IF new.enligne = true THEN
+    UPDATE _offre SET dateEnligne = CURRENT_DATE
+      WHERE _offre.identifiant_O = idOff;
+  END IF;
+
   RETURN new;
 END;
 $$ language 'plpgsql';
@@ -588,6 +679,12 @@ BEGIN
     VALUES (idOff, 'Activité', new.denominationPro_O, new.titre, new.resume, new.description, new.coordTel_O, new.email_O, new.siteWeb, new.note, new.nombreAvis, new.tarifsMin, new.alaUne, new.enRelief, new.enligne, new.datePubli, new.dateModif, new.nbBlackList, idAdr, new.code_CP, new.typeOffre);
   INSERT INTO _offreActivite (identifiant_OA, duree_Act, ageRequis_Act)
     VALUES (idOff, new.duree_Act, new.ageRequis_Act);
+    
+  IF new.enligne = true THEN
+    UPDATE _offre SET dateEnligne = CURRENT_DATE
+      WHERE _offre.identifiant_O = idOff;
+  END IF;
+    
   RETURN new;
 END;
 $$ language 'plpgsql';
@@ -597,7 +694,6 @@ instead of insert
 on offreActivite
 for each row
 execute procedure offreActivite_insert();
-
 
 
 -- Trigger sur vue compteMembre 
@@ -917,8 +1013,6 @@ BEGIN
     INSERT INTO _image(urlImg)
       VALUES (new.urlImg);
   END IF;
-  UPDATE _offre SET aUneImage_O = true 
-    WHERE new.identifiant_O = _offre.identifiant_O;
     
 RETURN new;
 END;
@@ -1001,12 +1095,102 @@ for each row
 execute procedure _infoOption_insert();
 
 
-/* --------------- TEST D'INSERT SUR VUE --------------- */
+-- Trigger sur la vue avis
+create or replace function avis_insert() returns trigger as $$
+DECLARE
+  idAvis VARCHAR(20) = CONCAT('AVIS-',nextval('idAvis_seq'));
+BEGIN
+  INSERT INTO _avis(identifiant_A, auteur, commentaire, dateRedaction, dateVisite, typeVisite, titre_A, identifiant_O, aUneImage_A)
+    VALUES (idAvis, new.auteur, new.commentaire, CURRENT_DATE, new.dateVisite, new.typeVisite, new.titre_A, new.identifiant_O, new.aUneImage_A);
+RETURN new;
+END;
+$$ language 'plpgsql';
+
+create trigger tg_avis_insert
+instead of insert
+on avis
+for each row
+execute procedure avis_insert();
+
+
+-- Trigger sur la vue reponseAvis (table association)
+create or replace function reponseAvis_insert() returns trigger as $$
+BEGIN
+  INSERT INTO _reponseAvis(commentaire_R, dateRedaction, code_CP, identifiant_A)
+    VALUES (new.commentaire_R, CURRENT_DATE, new.code_CP, new.identifiant_A);
+  UPDATE _avis SET estLu = true WHERE _avis.identifiant_A = new.identifiant_A;
+RETURN new;
+END;
+$$ language 'plpgsql';
+
+create trigger tg_reponseAvis_insert
+instead of insert
+on reponseAvis
+for each row
+execute procedure reponseAvis_insert();
+
+
+-- Trigger sur la vue mettrePouce
+CREATE OR REPLACE FUNCTION mettrePouce_etat() RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO _mettrePouce(estPositif, identifiant_M, identifiant_A)
+    VALUES (new.estPositif, new.identifiant_M, new.identifiant_A);
+  RETURN NEW;
+END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE TRIGGER tg_mettrePouce_etat
+INSTEAD OF INSERT ON mettrePouce
+FOR EACH ROW
+EXECUTE PROCEDURE mettrePouce_etat();
+
+
+-- Trigger sur la vue facturation (table association)
+create or replace function facturation_insert() returns trigger as $$
+DECLARE
+  idFact VARCHAR(20) = CONCAT('FACT-',(DATE_PART('year', CURRENT_DATE + INTERVAL '1 month')) ,'-',nextval('idFact_seq'));
+  offre_compte VARCHAR(20) = (SELECT _offre.code_CP FROM pact._offre WHERE new.identifiant_O = _offre.identifiant_O);
+BEGIN
+  
+  INSERT INTO _facturation(identifiant_Fact, identifiant_O, code_CP)
+    VALUES (idFact, new.identifiant_O, offre_compte);
+  UPDATE _facturation 
+    SET  nbJourEnLigne = pact.fn_nbJoursEnLigne(new.identifiant_O),
+         montant = pact.fn_calcule_montant(new.identifiant_O)
+    WHERE _facturation.identifiant_Fact = (SELECT fact.identifiant_Fact FROM _facturation fact WHERE fact.identifiant_O = new.identifiant_O AND fact.dateFacture = (DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month'));
+
+RETURN new;
+END;
+$$ language 'plpgsql';
+
+create trigger tg_facturation_insert
+instead of insert
+on facturation
+for each row
+execute procedure facturation_insert();
+
+
+-- Trigger sur la table _signale (table de l'association _offre et _image)
+create or replace function _signale_insert() returns trigger as $$
+BEGIN
+    UPDATE _avis
+      SET nbSignalement = nbSignalement+1;
+RETURN new;
+END;
+$$ language 'plpgsql';
+
+create trigger tg_signale_insert
+BEFORE insert
+on _signale
+for each row
+execute procedure _signale_insert();
+
+/* --------------- TEST D'INSERT --------------- */
 
 start transaction;
 -- Exemple insert sur les comptes
 INSERT INTO compteMembre (motDePasse_C, nom_C, prenom_C, tel_C, email_C, pseudo, ville, codePostal, numRue, nomRue, complementAdr)
-  VALUES('test','test','test','0663092101','test1@test.fr','test', 'test', 56000, 28,'test','test');
+  VALUES('test','test','test','0663092101','test1@test.fr','Testeur', 'test', 56000, 28,'test','test');
 INSERT INTO proPublic (motDePasse_C, nom_C, prenom_C, tel_C, email_C, denomination, ville, codePostal, numRue, nomRue, complementAdr)
   VALUES('test','test','test','0656823532','test2@test.fr', 'test', 'test', 56000, 28,'test','test');
 INSERT INTO proPrive (motDePasse_C, nom_C, prenom_C, tel_C, email_C, denomination, SIREN, IBAN, BIC, mandatSEPA, ville, codePostal, numRue, nomRue, complementAdr)
@@ -1014,17 +1198,17 @@ INSERT INTO proPrive (motDePasse_C, nom_C, prenom_C, tel_C, email_C, denominatio
 
 -- Exemple insert sur les offres
 INSERT INTO offreRestaurant (denominationpro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, datePubli, dateModif, nbBlackList, code_CP, typeOffre, gammePrix, ville, codePostal, numRue, nomRue, complementAdr)
-  VALUES('La bonne bouffe', 'La bonne bouffe', 'resume', 'description', '0213698547', 'test@gmail.com', 'https://iut-lannion.univ-rennes.fr/', 5, 999, 15.99, false, false, true, '2024-10-21', '2024-10-21', 0, 'COMPTE-5', 'Standard', '€', 'test', 56000, 28,'test','test');
+  VALUES('La bonne bouffe', 'La bonne bouffe', 'resume', 'description', '0213698547', 'test@gmail.com', 'https://iut-lannion.univ-rennes.fr/', 5, 999, 15.99, false, false, true, '2024-10-21', '2025-10-21', 0, 'COMPTE-5', 'Standard', '€', 'test', 56000, 28,'test','test');
 INSERT INTO offreVisite (denominationPro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, datePubli, dateModif, nbBlackList, code_CP, typeOffre, duree_Vis, guidee, ville, codePostal, numRue, nomRue, complementAdr)
-  VALUES('La belle vue', 'La belle vue', 'resume', 'description', '0252369841', 'test14@gmail.com', 'https://iut-lannion.univ-rennes.fr/', 5, 999, 15.99, false, false, true, '2024-10-21', '2024-10-21', 0, 'COMPTE-9', 'Standard', '02:00:00', true, 'test', 56000, 28,'test','test');
+  VALUES('La belle vue', 'La belle vue', 'resume', 'description', '0252369841', 'test14@gmail.com', 'https://iut-lannion.univ-rennes.fr/', 5, 999, 15.99, false, false, false, '2024-10-21', '2024-10-21', 0, 'COMPTE-9', 'Standard', '02:00:00', true, 'test', 56000, 28,'test','test');
 INSERT INTO offreParc (denominationPro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, datePubli, dateModif, nbBlackList, code_CP, typeOffre, nbAttraction, ville, codePostal, numRue, nomRue, complementAdr)
-  VALUES('Festi', 'A fond le fun', 'resume', 'description', '0226359870', 'test2@test.com', 'https://iut-lannion.univ-rennes.fr/', 4.5, 999, 15.99, false, false, true, '2024-10-21', '2024-10-21', 0, 'COMPTE-9', 'Standard', 13, 'test', 56000, 28,'test','test');
+  VALUES('Festi', 'A fond le fun', 'resume', 'description', '0226359870', 'test2@test.com', 'https://iut-lannion.univ-rennes.fr/', 4.5, 999, 15.99, false, false, false, '2024-10-21', '2024-10-21', 0, 'COMPTE-9', 'Standard', 13, 'test', 56000, 28,'test','test');
 INSERT INTO offreSpectacle (denominationPro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, datePubli, dateModif, nbBlackList, code_CP, typeOffre, duree_S, capaciteAccueil, ville,codePostal, numRue, nomRue, complementAdr)
-  VALUES('Spect', 'titre', 'resume', 'description', '0254289631', 'test@gmail.fr', 'https://iut-lannion.univ-rennes.fr/', 4, 999, 15.99, false, false, true, '2024-10-21', '2024-10-21', 0, 'COMPTE-9', 'Standard', '02:00:00', 200, 'test', 56000, 28,'test','test');
+  VALUES('Spect', 'titre', 'resume', 'description', '0254289631', 'test@gmail.fr', 'https://iut-lannion.univ-rennes.fr/', 4, 999, 15.99, false, false, true, '2024-10-21', '2028-10-21', 0, 'COMPTE-9', 'Standard', '02:00:00', 200, 'test', 56000, 28,'test','test');
 INSERT INTO offreActivite (denominationPro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, datePubli, dateModif, nbBlackList, code_CP, typeOffre, duree_Act, ageRequis_Act, ville, codePostal, numRue, nomRue, complementAdr)
-  VALUES('Acti', 'titre', 'resume', 'description', '0214789632', 'essai@gmail.com', 'https://iut-lannion.univ-rennes.fr/', 4, 999, 15.99, false, false, true, '2024-10-21', '2024-10-21', 0, 'COMPTE-9', 'Standard', '02:00:00', 12, 'test', 56000, 28,'test','test');
+  VALUES('Acti', 'titre', 'resume', 'description', '0214789632', 'essai@gmail.com', 'https://iut-lannion.univ-rennes.fr/', 4, 999, 15.99, false, false, true, '2024-10-21', '2031-10-21', 0, 'COMPTE-9', 'Standard', '02:00:00', 12, 'test', 56000, 28,'test','test');
 INSERT INTO offreRestaurant (denominationpro_O, titre, resume, description, coordTel_O, email_O, siteWeb, note, nombreAvis, tarifsMin, alaUne, enRelief, enligne, datePubli, dateModif, nbBlackList, code_CP, typeOffre, gammePrix, ville, codePostal, numRue, nomRue, complementAdr)
-  VALUES('La bouffestifie', 'La bouffe', 'resume', 'description', '0396852147', 'essai@hotmail.com', 'https://iut-lannion.univ-rennes.fr/', 5, 999, 15.99, false, true, true, '2024-10-21', '2024-10-21', 0, 'COMPTE-5', 'Standard', '€', 'test', 56000, 28,'test','test');
+  VALUES('La bouffestifie', 'La bouffe', 'resume', 'description', '0396852147', 'essai@hotmail.com', 'https://iut-lannion.univ-rennes.fr/', 5, 999, 15.99, false, true, true, '2024-10-21', '2086-10-21', 0, 'COMPTE-5', 'Standard', '€', 'test', 56000, 28,'test','test');
 
 -- Exemple insert pour les tags
 INSERT INTO _decritResto (tagRestaurant, identifiant_OR)
@@ -1069,16 +1253,17 @@ INSERT INTO inclus (identifiant_OA, prestation, description_P)
 ;
 
 -- Exemple insert pour les images
-INSERT INTO _estliee (identifiant_A,  urlImg)
+INSERT INTO _estliee (identifiant_A, urlImg)
   VALUES ('AVIS-1', 'test')
 ;
-INSERT INTO _illustre (identifiant_O,urlImg)
-  VALUES ('OFFRE-1', 'test')
+INSERT INTO _illustre (identifiant_O, urlImg)
+  VALUES ('OFFRE-1', 'test'),
+         ('OFFRE-1', 'essai')
 ;
-INSERT INTO _possede (identifiant_OR,urlMenu)
+INSERT INTO _possede (identifiant_OR, urlMenu)
   VALUES ('OFFRE-6', 'test')
 ;
-INSERT INTO _represente (identifiant_OP,urlPlan)
+INSERT INTO _represente (identifiant_OP, urlPlan)
   VALUES ('OFFRE-9', 'test')
 ;
 
@@ -1086,6 +1271,22 @@ INSERT INTO _represente (identifiant_OP,urlPlan)
 INSERT INTO _infoOption (semaineLancement_Opt, duree_Opt, identifiant_Opt, identifiant_O)
   VALUES ('2025-01-01', 4, 2, 'OFFRE-5')
 ;
+
+-- Exemple insert sur les avis
+INSERT INTO avis (auteur, commentaire, dateVisite, typeVisite, titre_A, identifiant_O, aUneImage_A)
+  VALUES ('COMPTE-11', 'Mais pourquoi vous lisez les tests, cela ne va rien t''apporter.', '2023-11-05', 'Solo', 'Un test sans importance', 'OFFRE-1', false)
+;
+
+-- Exemple insert sur les reponse d'un avis
+INSERT INTO reponseAvis (commentaire_R, code_CP, identifiant_A)
+  VALUES ('Merci de cette remarque on s''ameliora en consequence', 'COMPTE-6', 'AVIS-1')
+;
+
+-- Exemple insert sur le mettre un pouce
+INSERT INTO mettrePouce (estPositif, identifiant_M, identifiant_A)
+  VALUES (true, 'COMPTE-3', 'AVIS-1')
+;
+
 
 SELECT * FROM compteMembre;
 SELECT * FROM _compteMembre;
@@ -1111,7 +1312,6 @@ SELECT * FROM inclus;
 SELECT * FROM _inclus;
 SELECT * FROM detient;
 SELECT * FROM _detient;
-SELECT * FROM _avis;
 SELECT * FROM _estliee;
 SELECT * FROM _illustre;
 SELECT * FROM _possede;
@@ -1119,5 +1319,11 @@ SELECT * FROM _represente;
 SELECT * FROM _image;
 SELECT * FROM _option;
 SELECT * FROM _infoOption;
+SELECT * FROM _facturation;
+SELECT * FROM _avis;
+SELECT * FROM _reponseAvis;
+SELECT * FROM _mettrePouce;
+SELECT * FROM _TchatatorUtilisateur;
+SELECT * FROM _TchatatorMessage;
 
 rollback;

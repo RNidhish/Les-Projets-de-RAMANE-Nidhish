@@ -43,7 +43,7 @@
     if(!isset($_POST['identifiantMembre']) && !isset($_POST['identifiantPro'])){
 ?>
 
-<DOCTYPE html>
+<!DOCTYPE html>
 <html>
    <head>
         <meta charset="utf-8">

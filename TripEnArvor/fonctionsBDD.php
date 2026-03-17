@@ -174,7 +174,7 @@
         $req->execute();
     }
 
-    function insererProDansBDDPrive($mdp, $nom, $prenom, $numtel, $mail, $denomination, $siren, $ville, $codepostal, $numrue, $nomrue, $complementAdr, $iban='null', $bic='null', $mandatsepa='false'){
+    function insererProDansBDDPrive($mdp, $nom, $prenom, $numtel, $mail, $denomination, $siren, $ville, $codepostal, $numrue, $nomrue, $complementAdr, $iban=null, $bic=null, $mandatsepa='false'){
         if ($numtel!=''){
             if (substr($numtel,0,1)=='0'){
                 $numtel=substr($numtel,1);
@@ -198,7 +198,7 @@
         $req = $dbh->prepare("SET SCHEMA 'pact'");
         $req->execute();
 
-        $req = $dbh->prepare("INSERT INTO pact.proprive (motDePasse_C, nom_C, prenom_C, tel_C, email_C, denomination, SIREN, IBAN, BIC, mandatSEPA, ville, codePostal, numRue, nomRue, complementAdr) VALUES (:mdpHash, :nom, :prenom, :numtel, :mail, :denomination, :siren, :iban, :bic, :mandatsepa, :ville', :codepostal, :numrue, :nomrue, :complementAdr)");
+        $req = $dbh->prepare("INSERT INTO pact.proprive (motDePasse_C, nom_C, prenom_C, tel_C, email_C, denomination, SIREN, IBAN, BIC, mandatSEPA, ville, codePostal, numRue, nomRue, complementAdr) VALUES (:mdpHash, :nom, :prenom, :numtel, :mail, :denomination, :siren, :iban, :bic, :mandatsepa, :ville, :codepostal, :numrue, :nomrue, :complementAdr)");
         $req->bindParam(':mdpHash', $mdpHash);
         $req->bindParam(':nom', $nom);
         $req->bindParam(':prenom', $prenom);
@@ -243,18 +243,18 @@
 
     function getDenominationSociale($id){
         global $dbh;
-        $req = $dbh->prepare("SELECT * FROM pact._comptepro WHERE code_cp = '$id'");
+        $req = $dbh->prepare("SELECT denomination FROM pact._comptepro WHERE code_cp = '$id'");
         $req->execute();
-        $result = $req->fetch();
-        return $result['denomination'];
+        $result = $req->fetchColumn();
+        return $result;
     }
 
     function getSiren($id){
         global $dbh;
-        $req = $dbh->prepare("SELECT * FROM pact._proprive WHERE code_cppr = '$id'");
+        $req = $dbh->prepare("SELECT siren FROM pact._proprive WHERE code_cppr = '$id'");
         $req->execute();
-        $result = $req->fetch();
-        return $result['siren'];
+        $result = $req->fetchColumn();
+        return $result;
     }
 
     function getMail($id){
@@ -396,5 +396,174 @@
         $req->bindParam(':id', $idCompte);
         $req->bindParam(':mdp', $mdpHash);
         $req->execute();
+    }
+
+    function getIdDerniereFactureOffre($idOffre){
+        global $dbh;
+
+        $req = $dbh->prepare("SELECT identifiant_fact from pact._facturation WHERE identifiant_o = '$idOffre' ORDER BY dateFacture DESC LIMIT 1");
+        $req->execute();
+        $idFacture = $req->fetchColumn();
+
+        return $idFacture;
+    }
+
+    function getInfosFacturation($idFacture){
+        global $dbh;
+
+        $req = $dbh->prepare("SELECT * from pact._facturation WHERE identifiant_fact = '$idFacture'");
+        $req->execute();
+        $infosFact = $req->fetch();
+
+        return $infosFact;
+    }
+
+    function getInfosOffre($idOffre){
+        global $dbh;
+
+        $req = $dbh->prepare("SELECT * from pact._offre WHERE identifiant_o = '$idOffre'");
+        $req->execute();
+        $infosOffres = $req->fetch();
+
+        return $infosOffres;
+    }
+
+    function getInfosType($nomType){
+        global $dbh;
+
+        $req = $dbh->prepare("SELECT * from pact._type WHERE typeoffre='$nomType'");
+        $req->execute();
+        $infosType = $req->fetch();
+
+        return $infosType;
+    }
+
+    function getInfosOption($idOption){
+        global $dbh;
+
+        $req = $dbh->prepare("SELECT * from pact._option where identifiant_opt=$idOption");
+        $req->execute();
+        $infosOption = $req->fetch();
+
+        return $infosOption;
+    }
+
+    function getDureeOptionOffre($idOffre, $idOption, $anneeLancement, $moisLancement){
+        global $dbh;
+
+        if ($moisLancement<10){
+            $moisLancement = '0'.$moisLancement;
+        }
+
+        $req = $dbh->prepare("SELECT duree_opt from pact._infooption where identifiant_o='$idOffre' AND identifiant_opt=$idOption AND TO_CHAR(semainelancement_opt, 'YYYY-MM') LIKE '$anneeLancement-$moisLancement%'");
+        $req->execute();
+        $dureeOpt = $req->fetchColumn();
+
+        if ($dureeOpt==NULL){
+            return 0;
+        } else{
+            return $dureeOpt;
+        }
+    }
+
+    function getAvisOffre($idOffre){
+        global $dbh;
+
+        $req = $dbh->prepare("SELECT * from pact._avis where identifiant_o='$idOffre'");
+        $req->execute();
+        $infosAvis = $req->fetchAll();
+
+        return $infosAvis;
+    }
+
+    function insererAvis($idCompte, $idOffre, $titreAvis, $commentaireAvis){
+        global $dbh;
+        $req = $dbh->prepare("SET SCHEMA 'pact'");
+        $req->execute();
+
+        $req = $dbh->prepare("INSERT INTO pact.avis (auteur, commentaire, datevisite, typevisite, titre_a, identifiant_o, auneImage_a) VALUES (:auteur, :commentaire, :datevisite, :typevisite, :titre_a, :identifiant_o, :auneImage_a)");
+
+        $typeVisite="Solo";
+        $aUneImage='false';
+        $dateVisite=date("Y-m-d");
+
+        $req->bindParam(':auteur', $idCompte);
+        $req->bindParam(':commentaire', $commentaireAvis);
+        $req->bindParam(':datevisite', $dateVisite); // A modifier
+        $req->bindParam(':typevisite', $typeVisite); // A modifier
+        $req->bindParam(':titre_a', $titreAvis);
+        $req->bindParam(':identifiant_o', $idOffre);
+        $req->bindParam(':auneImage_a', $aUneImage); // A modifier
+
+        $req->execute();
+    }
+
+    function getInfosAvis($idCompte){
+        $htmlOfDiv = "";
+
+        foreach (getAvisOffre($_SESSION['idOffre']) as $avis){
+            $pseudoAvis = getPseudoCompte($avis['auteur']);
+            $titreAvis = $avis['titre_a'];
+            $commentaireAvis = $avis['commentaire'];
+
+            $buttonSupprimer="";
+            if ($avis['auteur']==$idCompte){
+                $buttonSupprimer='<button id="bnSupprimerAvis">Supprimer</button>';
+            }
+            $htmlOfDiv .= "<section class='petit-bloc'><div class='divAvis'><h3>$pseudoAvis</h3><h4>$titreAvis</h4><p>$commentaireAvis</p></div>". $buttonSupprimer ."</section>";
+        }
+        
+        return $htmlOfDiv;
+    }
+
+    function aDejaPublieAvis($idCompte, $idOffre){
+        global $dbh;
+
+        $req = $dbh->prepare("SELECT COUNT(*) from pact._avis where identifiant_o='$idOffre' AND auteur='$idCompte'");
+        $req->execute();
+        $rep = $req->fetchColumn();
+
+        if ($rep>0){
+            return true;
+        } else{
+            return false;
+        }
+    }
+
+    function getIdAvis($idCompte, $idOffre){
+        global $dbh;
+
+        $req = $dbh->prepare("SELECT identifiant_a from pact._avis where identifiant_o='$idOffre' AND auteur='$idCompte'");
+        $req->execute();
+        $id = $req->fetchColumn();
+
+        return $id;
+    }
+
+    function supprimerAvis($idCompte, $idOffre){
+        global $dbh;
+
+        $idAvis = getIdAvis($idCompte, $idOffre);
+
+        $req = $dbh->prepare("DELETE from pact._estliee where identifiant_a='$idAvis'"); // Supprimer le lien de la photo de profil
+        $req->execute();
+
+        $req = $dbh->prepare("DELETE from pact.avis where identifiant_o='$idOffre' AND auteur='$idCompte'");
+        $req->execute();
+    }
+
+    function getListeOffresCategorie($categorie){
+        global $dbh;
+
+        if ($categorie=="Parc"){
+            $categorie="Parc d'attractions";
+        }
+
+        $req = $dbh->prepare("SELECT identifiant_o from pact._offre where categorie=:categorie");
+        $req->bindParam(':categorie', $categorie);
+        $req->execute();
+        $listeOffres = $req->fetchAll();
+
+        return $listeOffres;
     }
 ?>

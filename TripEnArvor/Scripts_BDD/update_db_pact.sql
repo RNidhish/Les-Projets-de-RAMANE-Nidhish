@@ -1,7 +1,60 @@
 set schema 'pact';
 
-
 /* --------------- TRIGGER POUR LA CONTRAITE FROZEN --------------- */
+
+-- FROZEN sur la table _signale
+CREATE OR REPLACE FUNCTION frozen_signale() RETURNS trigger as $$
+BEGIN
+  IF new.code_C <> old.code_C then
+    raise exception 'La clé code_C ne peut pas être modifiée';
+  END IF;
+  IF new.identifiant_A <> old.identifiant_A then
+    raise exception 'La clé identifiant_A ne peut pas être modifiée';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_frozen_signale
+BEFORE UPDATE OF code_C, identifiant_A 
+ON _signale FOR EACH ROW
+EXECUTE PROCEDURE frozen_signale();
+
+-- FROZEN sur la table _mettrePouce
+CREATE OR REPLACE FUNCTION frozen_mettrePouce() RETURNS trigger as $$
+BEGIN
+  IF new.identifiant_M <> old.identifiant_M then
+    raise exception 'La clé identifiant_M ne peut pas être modifiée';
+  END IF;
+  IF new.identifiant_A <> old.identifiant_A then
+    raise exception 'La clé identifiant_A ne peut pas être modifiée';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_frozen_mettrePouce
+BEFORE UPDATE OF identifiant_M, identifiant_A 
+ON _mettrePouce FOR EACH ROW
+EXECUTE PROCEDURE frozen_mettrePouce();
+
+-- FROZEN sur la table _reponseAvis
+CREATE OR REPLACE FUNCTION frozen_reponseAvis() RETURNS trigger as $$
+BEGIN
+  IF new.code_CP <> old.code_CP then
+    raise exception 'La clé code_CP ne peut pas être modifiée';
+  END IF;
+  IF new.identifiant_A <> old.identifiant_A then
+    raise exception 'La clé identifiant_A ne peut pas être modifiée';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_frozen_reponseAvis
+BEFORE UPDATE OF code_CP, identifiant_A 
+ON _reponseAvis FOR EACH ROW
+EXECUTE PROCEDURE frozen_reponseAvis();
 
 -- FROZEN sur la table _facturation
 CREATE OR REPLACE FUNCTION frozen_facturation() RETURNS trigger as $$
@@ -422,6 +475,7 @@ EXECUTE PROCEDURE frozen_decritResto();
 -- Trigger sur vue offreRestaurant 
 CREATE OR REPLACE FUNCTION offreRestaurant_update() RETURNS TRIGGER AS $$
 BEGIN
+  
   UPDATE _offre 
     SET denominationPro_O   = COALESCE(NEW.denominationPro_O, OLD.denominationPro_O),     -- Si NEW.denomination_O est NULL, garde OLD.denomination_O
         titre               = COALESCE(NEW.titre, OLD.titre),                             -- Si NEW.titre est NULL, garde OLD.titre
@@ -433,7 +487,6 @@ BEGIN
         note                = COALESCE(NEW.note, OLD.note),
         nombreAvis          = COALESCE(NEW.nombreAvis, OLD.nombreAvis),
         tarifsMin           = COALESCE(NEW.tarifsMin, OLD.tarifsMin),
-        enLigne             = COALESCE(NEW.enLigne, OLD.enLigne),
         nbBlackList         = COALESCE(NEW.nbBlackList, OLD.nbBlackList),
         dateModif           = CURRENT_DATE
     WHERE _offre.identifiant_O = OLD.identifiant_OR;
@@ -449,6 +502,24 @@ BEGIN
         nomrue              = COALESCE(NEW.nomrue, OLD.nomrue),
         complementadr       = COALESCE(NEW.complementadr, OLD.complementadr)
     WHERE _adresse.identifiant_adr = (SELECT _offre.identifiant_adr FROM _offre WHERE _offre.identifiant_O = OLD.identifiant_OR);
+
+  IF new.enligne <> old.enligne and new.enligne = true THEN
+    UPDATE _offre SET nbJourEnLigne = fn_nbJoursEnLigne(OLD.identifiant_OR),
+                      dateEnligne = CURRENT_DATE         
+      WHERE _offre.identifiant_O = OLD.identifiant_OR;
+  
+  ELSIF new.enligne <> old.enligne and new.enligne = false THEN
+    UPDATE _offre SET nbJourEnLigne = fn_nbJoursEnLigne(OLD.identifiant_OR),
+                      dateEnLigne = NULL, 
+                      dateHorsLigne = CURRENT_DATE
+      WHERE _offre.identifiant_O = OLD.identifiant_OR;
+  END IF;
+  
+  UPDATE _offre 
+    SET enLigne           = COALESCE(NEW.enLigne, OLD.enLigne)
+    WHERE _offre.identifiant_O = OLD.identifiant_OR;
+
+--  UPDATE facturation SET identifiant_O = OLD.identifiant_OR WHERE facturation.identifiant_O =  OLD.identifiant_OR;
 
   RETURN NEW;
 END;
@@ -474,23 +545,38 @@ BEGIN
       note                = COALESCE(NEW.note, OLD.note),
       nombreAvis          = COALESCE(NEW.nombreAvis, OLD.nombreAvis),
       tarifsMin           = COALESCE(NEW.tarifsMin, OLD.tarifsMin),
-      enLigne             = COALESCE(NEW.enLigne, OLD.enLigne),
       nbBlackList         = COALESCE(NEW.nbBlackList, OLD.nbBlackList),
       dateModif           = CURRENT_DATE
   WHERE _offre.identifiant_O = OLD.identifiant_OV;
 
   UPDATE _offreVisite
-    SET duree_vis           = COALESCE(NEW.duree_vis, OLD.duree_vis),
-        guidee              = COALESCE(NEW.guidee, OLD.guidee)
+    SET duree_vis         = COALESCE(NEW.duree_vis, OLD.duree_vis),
+        guidee            = COALESCE(NEW.guidee, OLD.guidee)
     WHERE _offreVisite.identifiant_OV = OLD.identifiant_OV;
 
   UPDATE _adresse
-    SET ville               = COALESCE(NEW.ville, OLD.ville),
-        codepostal          = COALESCE(NEW.codepostal, OLD.codepostal),
-        numrue              = COALESCE(NEW.numrue, OLD.numrue),
-        nomrue              = COALESCE(NEW.nomrue, OLD.nomrue),
-        complementadr       = COALESCE(NEW.complementadr, OLD.complementadr)
+    SET ville             = COALESCE(NEW.ville, OLD.ville),
+        codepostal        = COALESCE(NEW.codepostal, OLD.codepostal),
+        numrue            = COALESCE(NEW.numrue, OLD.numrue),
+        nomrue            = COALESCE(NEW.nomrue, OLD.nomrue),
+        complementadr     = COALESCE(NEW.complementadr, OLD.complementadr)
     WHERE _adresse.identifiant_adr = (SELECT _offre.identifiant_adr FROM _offre WHERE _offre.identifiant_O = OLD.identifiant_OV);
+
+  IF new.enligne <> old.enligne and new.enligne = true THEN
+    UPDATE _offre SET nbJourEnLigne = fn_nbJoursEnLigne(OLD.identifiant_OV),
+                      dateEnligne = CURRENT_DATE         
+      WHERE _offre.identifiant_O = OLD.identifiant_OV;
+  
+  ELSIF new.enligne <> old.enligne and new.enligne = false THEN
+    UPDATE _offre SET nbJourEnLigne = fn_nbJoursEnLigne(OLD.identifiant_OV),
+                      dateEnLigne = NULL, 
+                      dateHorsLigne = CURRENT_DATE
+      WHERE _offre.identifiant_O = OLD.identifiant_OV;
+  END IF;
+  
+  UPDATE _offre 
+    SET enLigne           = COALESCE(NEW.enLigne, OLD.enLigne)
+    WHERE _offre.identifiant_O = OLD.identifiant_OV;
 
   RETURN NEW;
 END;
@@ -516,24 +602,38 @@ BEGIN
       note                = COALESCE(NEW.note, OLD.note),
       nombreAvis          = COALESCE(NEW.nombreAvis, OLD.nombreAvis),
       tarifsMin           = COALESCE(NEW.tarifsMin, OLD.tarifsMin),
-      enLigne             = COALESCE(NEW.enLigne, OLD.enLigne),
       nbBlackList         = COALESCE(NEW.nbBlackList, OLD.nbBlackList),
       dateModif           = CURRENT_DATE
   WHERE _offre.identifiant_O = OLD.identifiant_OP;
 
   UPDATE _offreParc
-    SET duree_vis           = COALESCE(NEW.duree_vis, OLD.duree_vis),
-        guidee              = COALESCE(NEW.guidee, OLD.guidee)
+    SET nbattraction      = COALESCE(NEW.nbAttraction, OLD.nbAttraction)
     WHERE _offreParc.identifiant_OP = OLD.identifiant_OP;
 
   UPDATE _adresse
-    SET ville               = COALESCE(NEW.ville, OLD.ville),
-        codepostal          = COALESCE(NEW.codepostal, OLD.codepostal),
-        numrue              = COALESCE(NEW.numrue, OLD.numrue),
-        nomrue              = COALESCE(NEW.nomrue, OLD.nomrue),
-        complementadr       = COALESCE(NEW.complementadr, OLD.complementadr)
+    SET ville             = COALESCE(NEW.ville, OLD.ville),
+        codepostal        = COALESCE(NEW.codepostal, OLD.codepostal),
+        numrue            = COALESCE(NEW.numrue, OLD.numrue),
+        nomrue            = COALESCE(NEW.nomrue, OLD.nomrue),
+        complementadr     = COALESCE(NEW.complementadr, OLD.complementadr)
     WHERE _adresse.identifiant_adr = (SELECT _offre.identifiant_adr FROM _offre WHERE _offre.identifiant_O = OLD.identifiant_OP);
 
+  IF new.enligne <> old.enligne and new.enligne = true THEN
+    UPDATE _offre SET nbJourEnLigne = fn_nbJoursEnLigne(OLD.identifiant_OP),
+                      dateEnligne = CURRENT_DATE         
+      WHERE _offre.identifiant_O = OLD.identifiant_OP;
+  
+  ELSIF new.enligne <> old.enligne and new.enligne = false THEN
+    UPDATE _offre SET nbJourEnLigne = fn_nbJoursEnLigne(OLD.identifiant_OP),
+                      dateEnLigne = NULL, 
+                      dateHorsLigne = CURRENT_DATE
+      WHERE _offre.identifiant_O = OLD.identifiant_OP;
+  END IF;
+  
+  UPDATE _offre 
+    SET enLigne           = COALESCE(NEW.enLigne, OLD.enLigne)
+    WHERE _offre.identifiant_O = OLD.identifiant_OP;
+    
   RETURN NEW;
 END;
 $$ LANGUAGE 'plpgsql';
@@ -558,23 +658,38 @@ BEGIN
       note                = COALESCE(NEW.note, OLD.note),
       nombreAvis          = COALESCE(NEW.nombreAvis, OLD.nombreAvis),
       tarifsMin           = COALESCE(NEW.tarifsMin, OLD.tarifsMin),
-      enLigne             = COALESCE(NEW.enLigne, OLD.enLigne),
       nbBlackList         = COALESCE(NEW.nbBlackList, OLD.nbBlackList),
       dateModif           = CURRENT_DATE
   WHERE _offre.identifiant_O = OLD.identifiant_OS;
 
   UPDATE _offreSpectacle
-    SET duree_vis           = COALESCE(NEW.duree_vis, OLD.duree_vis),
-        guidee              = COALESCE(NEW.guidee, OLD.guidee)
+    SET duree_S           = COALESCE(NEW.duree_S, OLD.duree_S),
+        capaciteAccueil   = COALESCE(NEW.capaciteAccueil, OLD.capaciteAccueil)
     WHERE _offreSpectacle.identifiant_OS = OLD.identifiant_OS;
 
   UPDATE _adresse
-    SET ville               = COALESCE(NEW.ville, OLD.ville),
-        codepostal          = COALESCE(NEW.codepostal, OLD.codepostal),
-        numrue              = COALESCE(NEW.numrue, OLD.numrue),
-        nomrue              = COALESCE(NEW.nomrue, OLD.nomrue),
-        complementadr       = COALESCE(NEW.complementadr, OLD.complementadr)
+    SET ville             = COALESCE(NEW.ville, OLD.ville),
+        codepostal        = COALESCE(NEW.codepostal, OLD.codepostal),
+        numrue            = COALESCE(NEW.numrue, OLD.numrue),
+        nomrue            = COALESCE(NEW.nomrue, OLD.nomrue),
+        complementadr     = COALESCE(NEW.complementadr, OLD.complementadr)
     WHERE _adresse.identifiant_adr = (SELECT _offre.identifiant_adr FROM _offre WHERE _offre.identifiant_O = OLD.identifiant_OS);
+
+  IF new.enligne <> old.enligne and new.enligne = true THEN
+    UPDATE _offre SET nbJourEnLigne = fn_nbJoursEnLigne(OLD.identifiant_OS),
+                      dateEnligne = CURRENT_DATE         
+      WHERE _offre.identifiant_O = OLD.identifiant_OS;
+  
+  ELSIF new.enligne <> old.enligne and new.enligne = false THEN
+    UPDATE _offre SET nbJourEnLigne = fn_nbJoursEnLigne(OLD.identifiant_OS),
+                      dateEnLigne = NULL, 
+                      dateHorsLigne = CURRENT_DATE
+      WHERE _offre.identifiant_O = OLD.identifiant_OS;
+  END IF;
+  
+  UPDATE _offre 
+    SET enLigne           = COALESCE(NEW.enLigne, OLD.enLigne)
+    WHERE _offre.identifiant_O = OLD.identifiant_OS;
 
   RETURN NEW;
 END;
@@ -600,24 +715,39 @@ BEGIN
       note                = COALESCE(NEW.note, OLD.note),
       nombreAvis          = COALESCE(NEW.nombreAvis, OLD.nombreAvis),
       tarifsMin           = COALESCE(NEW.tarifsMin, OLD.tarifsMin),
-      enLigne             = COALESCE(NEW.enLigne, OLD.enLigne),
       nbBlackList         = COALESCE(NEW.nbBlackList, OLD.nbBlackList),
       dateModif           = CURRENT_DATE
   WHERE _offre.identifiant_O = OLD.identifiant_OA;
 
   UPDATE _offreActivite
-    SET duree_vis           = COALESCE(NEW.duree_vis, OLD.duree_vis),
-        guidee              = COALESCE(NEW.guidee, OLD.guidee)
+    SET duree_Act         = COALESCE(NEW.duree_Act, OLD.duree_Act),
+        ageRequis_Act     = COALESCE(NEW.ageRequis_Act, OLD.ageRequis_Act)
     WHERE _offreActivite.identifiant_OA = OLD.identifiant_OA;
 
   UPDATE _adresse
-    SET ville               = COALESCE(NEW.ville, OLD.ville),
-        codepostal          = COALESCE(NEW.codepostal, OLD.codepostal),
-        numrue              = COALESCE(NEW.numrue, OLD.numrue),
-        nomrue              = COALESCE(NEW.nomrue, OLD.nomrue),
-        complementadr       = COALESCE(NEW.complementadr, OLD.complementadr)
+    SET ville             = COALESCE(NEW.ville, OLD.ville),
+        codepostal        = COALESCE(NEW.codepostal, OLD.codepostal),
+        numrue            = COALESCE(NEW.numrue, OLD.numrue),
+        nomrue            = COALESCE(NEW.nomrue, OLD.nomrue),
+        complementadr     = COALESCE(NEW.complementadr, OLD.complementadr)
     WHERE _adresse.identifiant_adr = (SELECT _offre.identifiant_adr FROM _offre WHERE _offre.identifiant_O = OLD.identifiant_OA);
 
+  IF new.enligne <> old.enligne and new.enligne = true THEN
+    UPDATE _offre SET nbJourEnLigne = fn_nbJoursEnLigne(OLD.identifiant_OA),
+                      dateEnligne = CURRENT_DATE         
+      WHERE _offre.identifiant_O = OLD.identifiant_OA;
+  
+  ELSIF new.enligne <> old.enligne and new.enligne = false THEN
+    UPDATE _offre SET nbJourEnLigne = fn_nbJoursEnLigne(OLD.identifiant_OA),
+                      dateEnLigne = NULL, 
+                      dateHorsLigne = CURRENT_DATE
+      WHERE _offre.identifiant_O = OLD.identifiant_OA;
+  END IF;
+  
+  UPDATE _offre 
+    SET enLigne           = COALESCE(NEW.enLigne, OLD.enLigne)
+    WHERE _offre.identifiant_O = OLD.identifiant_OA;
+  
   RETURN NEW;
 END;
 $$ LANGUAGE 'plpgsql';
@@ -802,20 +932,139 @@ FOR EACH ROW
 EXECUTE FUNCTION lancement_infoOption();
 
 
-/* --------------- TEST D'INSERT SUR VUE --------------- */
+-- Trigger sur la vue avis
+CREATE OR REPLACE FUNCTION avis_update() RETURNS TRIGGER AS $$
+BEGIN
+  UPDATE _avis
+    SET commentaire       = COALESCE(NEW.commentaire, OLD.commentaire),
+        aUneImage_A       = COALESCE(NEW.aUneImage_A, OLD.aUneImage_A),
+        estLu             = COALESCE(NEW.estLu, OLD.estLu),
+        nbSignalement     = COALESCE(NEW.nbSignalement, OLD.nbSignalement)
+        
+    WHERE _avis.identifiant_A = OLD.identifiant_A;
+  RETURN NEW;
+END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE TRIGGER tg_avis_update
+INSTEAD OF UPDATE ON avis
+FOR EACH ROW
+EXECUTE PROCEDURE avis_update();
+
+
+-- Trigger sur la vue reponseAvis
+CREATE OR REPLACE FUNCTION reponseAvis_update() RETURNS TRIGGER AS $$
+BEGIN
+  UPDATE _reponseAvis
+    SET commentaire_R            = COALESCE(NEW.commentaire_R, OLD.commentaire_R),
+        dateRedaction            = CURRENT_DATE,
+        code_CP                  = OLD.code_CP,
+        identifiant_A            = OLD.identifiant_A
+        
+    WHERE _reponseAvis.identifiant_A = OLD.identifiant_A AND _reponseAvis.code_CP = OLD.code_CP;
+  RETURN NEW;
+END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE TRIGGER tg_reponseAvis_update
+INSTEAD OF UPDATE ON reponseAvis
+FOR EACH ROW
+EXECUTE PROCEDURE reponseAvis_update();
+
+
+-- Trigger sur la vue mettrePouce
+CREATE OR REPLACE FUNCTION mettrePouce_update() RETURNS TRIGGER AS $$
+BEGIN
+    UPDATE _mettrePouce
+      SET estPositif = NEW.estPositif 
+      WHERE _mettrePouce.identifiant_A = OLD.identifiant_A AND _mettrePouce.identifiant_M = OLD.identifiant_M;
+  RETURN NEW;
+END;
+$$ LANGUAGE 'plpgsql';
+
+CREATE TRIGGER tg_mettrePouce_update
+INSTEAD OF UPDATE ON mettrePouce
+FOR EACH ROW
+EXECUTE PROCEDURE mettrePouce_update();
+
+
+-- Trigger sur vue facturation
+create or replace function facturation_update() returns trigger as $$
+DECLARE
+  idFact VARCHAR(20) = (SELECT fact.identifiant_Fact FROM _facturation fact WHERE fact.identifiant_O = new.identifiant_O AND fact.dateFacture = (DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month'));
+BEGIN
+
+  UPDATE _facturation 
+    SET nbJourEnLigne = pact.fn_nbJoursEnLigne(new.identifiant_O),
+        montant = pact.fn_calcule_montant(new.identifiant_O)
+    WHERE _facturation.identifiant_Fact = idFact;
+  
+RETURN new;
+END;
+$$ language 'plpgsql';
+
+CREATE TRIGGER tg_facturation_lancement
+INSTEAD OF UPDATE ON facturation
+FOR EACH ROW
+EXECUTE FUNCTION facturation_update();
+
+/*
+-- Update sur TchatatorMessage
+CREATE OR REPLACE FUNCTION message_estLu()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF OLD.estLu <> true THEN
+        UPDATE _TchatatorMessage
+        SET estLu = true
+        WHERE identifiant_msg = OLD.identifiant_msg;
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_message_estLu
+BEFORE UPDATE ON _TchatatorMessage
+FOR EACH ROW
+WHEN (NEW.estLu IS DISTINCT FROM OLD.estLu)
+EXECUTE FUNCTION message_estLu();
+*/
+/* --------------- TEST D'UPDATE --------------- */
 
 start transaction;
-
+-- Exemple update sur les offres
 UPDATE offreRestaurant SET email_O = 'testetest@teste.test' WHERE identifiant_OR = 'OFFRE-1';
 UPDATE offreRestaurant SET gammePrix = '€', ville = 'TEST' WHERE identifiant_OR = 'OFFRE-6';
 UPDATE offreVisite SET duree_vis = '00:01:11' WHERE identifiant_OV = 'OFFRE-3';
 
+-- Exemple update sur les comptes
 UPDATE compteMembre SET email_C = 'testetest@a.test', pseudo = 'Testeur' WHERE identifiant_M = 'COMPTE-1';
+UPDATE compteMembre SET email_C = 'rdlnk@example.com_'WHERE identifiant_M = 'COMPTE-1';
+UPDATE compteMembre SET email_C = 'rdlnk@example.com'WHERE identifiant_M = 'COMPTE-1';
 UPDATE proPrive SET email_C = 'testessai@b.test', denomination = 'WEB Testeur', mandatsepa = 'true' WHERE code_CPPR = 'COMPTE-6';
 UPDATE proPublic SET email_C = 'testessaipu@c.test', denomination = 'Comptable Pasquet' WHERE code_CPPU = 'COMPTE-5';
+
+-- Exemple update pour les attractions
 UPDATE detient SET ageRequis_Attr = 3, nom = 'Grand HUIT' WHERE identifiant_Attr = 'ATTR-2';
+
+-- Exemple update pour les prestations
 UPDATE inclus SET description_P = 'Spectacle de magie pour enfants', prestation = 'Magicien' WHERE identifiant_Presta = 'PRESTA-2';
 
+-- Exemple update pour les offres (la mise en ligne)
+UPDATE offreRestaurant  SET enLigne = false WHERE identifiant_OR = 'OFFRE-1';
+UPDATE offreParc        SET enLigne = false WHERE identifiant_OP = 'OFFRE-5';
+UPDATE offreParc        SET enLigne = true  WHERE identifiant_OP = 'OFFRE-5';
+UPDATE offreSpectacle   SET enLigne = true  WHERE identifiant_OS = 'OFFRE-4';
+
+SELECT * FROM _avis;
+SELECT * FROM _mettrePouce;
+SELECT * FROM _TchatatorMessage;
+
+-- Exemple update pour mettre un pouce
+UPDATE mettrePouce SET estPositif = false WHERE identifiant_A = 'AVIS-1' AND identifiant_M = 'COMPTE-1';
+UPDATE mettrePouce SET estPositif = true  WHERE identifiant_A = 'AVIS-1' AND identifiant_M = 'COMPTE-2';
+UPDATE mettrePouce SET estPositif = true  WHERE identifiant_A = 'AVIS-1' AND identifiant_M = 'COMPTE-2';
+
+UPDATE _TchatatorMessage SET estLu = true WHERE identifiant_msg = 'MSG-3';
 
 SELECT * FROM _offre;
 SELECT * FROM _offreRestaurant;
@@ -828,5 +1077,9 @@ SELECT * FROM _compteMembre;
 SELECT * FROM compteMembre;
 SELECT * FROM _proPrive;
 SELECT * FROM proPrive;
+SELECT * FROM _facturation;
+SELECT * FROM _avis;
+SELECT * FROM _mettrePouce;
+SELECT * FROM _TchatatorMessage;
 
 rollback;

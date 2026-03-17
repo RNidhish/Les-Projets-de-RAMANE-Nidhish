@@ -3,6 +3,7 @@ L'intégralité du contenu de ce fichier doit être placé dans votre style.css 
 Ce fichier servira de base au .css final donc ADAPTEZ votre code en fonction de ce code au lieu de le MODIFIER
 */
 
+
 /* --- CREATION DES VARIABLES --- */
 
 :root {
@@ -294,12 +295,12 @@ header p {
     display: flex;
     align-items: center;
     flex-grow: 1;
-    max-width: 70%;
-    margin-left: 20%;
+    max-width: 100%;
+    margin-left: 30%;
 }
 
 #recherche_boite input {
-    width: 100%;
+    width: 50%;
     padding: 10px;
     
     border-radius: 10px;
@@ -320,35 +321,17 @@ header p {
     margin-top: 8px;
 }
 
+#offreMembre #recherche_boite button img {
+    margin-top: 0;
+}
+
 @media screen and (max-width: 500px) {
-    #recherche_boite {
-        display: flex;
-        align-items: center;
-        flex-grow: 1;
-        max-width: 70%;
-        margin-left: 20%;
-    }
-    
     #recherche_boite input {
-        width: 100%;
-        padding: 10px;
-        
-        border-radius: 10px;
-        font-size: 16px;
+        display: none;
     }
-    
-    #recherche_boite button {
-        background-color: var(--couleur-primaire);
-        border: none;
-    
-        cursor: pointer;
-        margin-right: 20%;
-    }
-    
-    #recherche_boite button img {
-        width: 35px;
-        height: 35px;
-        margin-top: 8px;
+
+    #recherche_boite {
+        display: inline;
     }
 }
 
@@ -381,6 +364,12 @@ header p {
     font-family: 'quattrocento-sans-bold';
 }
 
+@media screen and (max-width: 500px) {
+    #login_btn span {
+        display: none;
+    }
+}
+
 /* - Bouton de connexion - */
 
 .dropdown {
@@ -399,6 +388,12 @@ header p {
     margin: 10px 0;
 }
 
+@media screen and (max-width: 500px) {
+    .dropdown {
+        margin-left: 20%;
+    }
+}
+
 .bloc-top {
     padding: 20px;
     display: block;
@@ -414,6 +409,7 @@ header p {
     cursor: pointer;
     border-radius:  5px;
 }
+
 .bloc-top img {
     width: 25px;
     height: 25px;
@@ -689,40 +685,12 @@ footer h3{
 }
 
 /* BOUTONS TELECHARGER Facture PRO */
-#offrePro main button .telecharger { 
+#offrePro .telecharger { 
     background-color: #049B7F;
     font-family: 'quattrocento-sans-bold';
-    width: 50.5em;
-    height: 1.25em;
+    width: 18em;
+    height: 1.5em;
     border-radius: 20px;
-}
-
-#offrePro main button img { 
-    width: 30px;
-    height: 30px;
-}
-
-#offrePro main div { 
-    display: flex;
-    flex-wrap: wrap;
-}
-
-#offrePro .bouton_etat {
-    left: 0;
-}
-
-#offrePro #etat_offre {
-    font-family: 'montserrat-regular';
-}
-
-#offrePro main article { 
-    margin: 1em;
-}
-
-#offrePro main section div { 
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 1em;
 }
 
 /* LOGOS MAIN */
@@ -920,6 +888,12 @@ footer h3{
 
 #offrePro main a:active {
     color: black;
+}
+
+#offrePro #buttonCreateAvis {
+    width: 10em;
+    height: 2em;
+    border-radius: 15px;
 }
 
 /* Page détails d'une Offre Membre */
@@ -1121,7 +1095,6 @@ footer h3{
     font-family: 'montserrat-regular';
 }
 
-<<<<<<< HEAD
 @media screen and (max-width: 500px) {
     #offreMembre #etat_offre {
         font-size: var(--taille-police-tel-h4);
@@ -1129,8 +1102,6 @@ footer h3{
     }
 }
 
-=======
->>>>>>> 20da246683448a63f1e3eee8271a19667214d89e
 
 #offreMembre #section-infos {
     display: flex;
@@ -1229,22 +1200,16 @@ footer h3{
 
 /* Avis */
 
-<<<<<<< HEAD
 #descriptionAvis, #titreAvis {
     width: 100%;
-=======
-#offreMembre textarea {
-    width: 100%;
-    height: 10em;
->>>>>>> 20da246683448a63f1e3eee8271a19667214d89e
     border-radius: 15px;
     resize: none;
     font-family: 'quattrocento-sans-regular';
     font-size: var(--taille-police-p);
-<<<<<<< HEAD
     color:black;
     resize: none;
     margin: 1em;
+    margin: 1em 1em 0em 0em;
 }
 
 #descriptionAvis[placeholder]{
@@ -1259,18 +1224,9 @@ footer h3{
 #descriptionAvis{
     height: 10em;
     padding: 1em;
-=======
-    padding: 1em;
-    resize: none;
 }
 
-#offreMembre textarea[placeholder]{
-    color: #999999;
->>>>>>> 20da246683448a63f1e3eee8271a19667214d89e
-}
-
-#offreMembre button {
-    display: block;
+#offreMembre main button {
     margin: 10px 0;
     color: white;
     background-color: var(--couleur-primaire);
@@ -1278,6 +1234,18 @@ footer h3{
     width: 10em;
     height: 2em;
     border-radius: 15px;
+}
+
+.divAvis {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+#bnSupprimerAvis {
+    position: relative;
+    width: 35%;
+    left: 13em;
 }
 
 /* Modification d'une Offre Pro */
@@ -1889,13 +1857,8 @@ footer h3{
 #modifOffre #confirmation button {
     background-color: var(--couleur-secondaire);
     height: 3.5em;
-<<<<<<< HEAD
     margin-top: 2em;
     margin-bottom: 6em;
-=======
-    margin-top: 7em;
-    margin-bottom: 2em;
->>>>>>> 20da246683448a63f1e3eee8271a19667214d89e
 }
 
 
@@ -2305,11 +2268,11 @@ On cache le label quand du contenu est tapé*/
 }
 
 .eyeIcon {
-    display: none; /* Hidden by default */
+    display: none; 
     font-size: 1.5em;
     cursor: pointer;
     position: absolute;
-    right: 1em; /* Position it near the input field */
+    left: 10.5em; 
     top: 50%;
     transform: translateY(-50%);
 }
@@ -2320,332 +2283,6 @@ On cache le label quand du contenu est tapé*/
     cursor: pointer;
 }
 
-
-/*428 926*/
-@media screen and (max-width: 500px) {
-
-/* Page Création d'un Compte media query */
-
-    .creaCompte {
-        padding: 1em; /* Add padding for smaller screens */
-        gap: 2em; /* Adjust spacing between sections */
-    }
-
-    /* Form adjustments for input dimensions */
-    .creaForm>input, .creaForm>select {
-        width: 20em; 
-        height: 2em; 
-        font-size: var(--taille-police-tel-h4);   
-        border-radius: 5px;
-        padding: 0.5em; /* Add padding for better user experience */
-    }
-
-
-    .creaForm>#codePostalMembre,.creaForm>#numRueMembre{
-        width: 20em;
-    }
-
-    .creaForm> #numTelMembre{
-        width: 12em;
-        margin-left: 8em;
-    }
-
-    .creaForm>#numRueMembre{
-        width: 5em;
-    }
-
-    #villeMembre,#nomRueMembre{
-        width: 20em;
-    }
-
-    .creaForm>#complementAdrMembre{
-        width: 20em;
-    }
-
-
-    /* Align elements vertically for smaller screens */
-    .creaCompte>div {
-        flex-direction: column;
-        align-items: stretch; /* Ensure full width for child elements */
-        gap: 1.5em; /* Adjust gap between fields */
-    }
-
-    .creaForm>input[required]+label{
-        position: absolute;
-        left: 0.7em;
-        top: 0.5em;
-        border-radius: 5px;
-        font-family: 'quattrocento-sans-italic';
-        color: var(--couleur-placeholder);
-        font-size: var(--taille-police-tel-h4);
-    }
-    
-    .selectTypeOrga, #selectionPays{
-        border-color: var(--couleur-bordure-input);
-        width: 9em; 
-        height: 2.5em; 
-        border-radius: 5px;
-        font-family: 'quattrocento-sans-regular';
-    }
-    
-    #selectionPays{
-        left: 0.1em;
-        border-width: thin;
-        background-color: white;
-        font-size: var(--taille-police-tel-p);
-    }
-    
-    .erreurCreaMembre {
-        top: 4em;
-        gap: 0.5em;
-        font-size: var(--taille-police-tel-h6);
-    }
-    
-    .erreurCreaMembre>img{
-        width: 2em;
-        height: auto;
-    }
-    
-    .erreurCreaMembre>p{
-        color: var(--couleur-annulation);
-        font-family: 'quattrocento-sans-italic';
-        font-size: var(--taille-police-tel-h6);
-    }
-    
-    .creaForm {
-        position: relative; 
-        display: flex;
-        flex-direction: column; 
-        gap: 0.5em; 
-    }
-    
-    #checkboxShowMDP {
-        display: none; 
-    }
-    .eyeIcon {
-        display: block; 
-    }
-
-    .creaCompte>.infosMDP{
-        flex-direction: column;
-        margin-top: 0.5em;
-        margin-left: 2em;
-        gap : 0.5em;
-    }
-
-    .creaCompte img{
-        width: 24px;
-        height: 24px;
-    }
-
-
-    #validationMDP{
-        left: 22em
-    }
-
-    /*footer*/
-
-    .footer_logo {
-       display: none;
-    }
-
-    .contact_info h3 {
-        font-size: var(--taille-police-tel-h3);
-        margin-bottom: 10px;
-    }
-
-    .contact_info p {
-        margin: 5px 0;
-        font-size: var(--taille-police-tel-p);
-    }
-
-
-    .footer_right h3 {
-        font-size: var(--taille-police-tel-h3);
-        margin-bottom: 0.5em;
-    }
-
-
-    .footer_right ul li {
-        margin-bottom: 5px;
-    }
-
-    .footer_container {
-        flex-direction: column; 
-        gap: 2em; 
-    }
-
-    /*header*/
-
-    #logoAccueil{
-        display: none;
-    }
-
-    #logoPact {
-        display: flex; 
-        justify-content: center;
-        align-items: center; 
-        height: 100%; 
-        margin: auto;
-    }
-
-
-    /* Page Connexion a un Compte*/
-    /* -- Style global -- */
-
-    #connexionCompte input{
-        width: 20em; 
-        height: 2em; 
-        border-radius: 10px;
-        padding-left: 0.75em;
-    }
-
-    #connexionCompte input, .connexion button{
-        font-size: var(--taille-police-tel-h4); 
-    }
-
-    .connexion button>p{
-        color: white;
-        font-family: 'quattrocento-sans-bold';
-        font-size: var(--taille-police-tel-p);
-    }
-
-    #connexionCompte img{
-        width: 2em;
-        height: auto;
-
-    }
-    
-    #erreur img{
-        width: 2em;
-        height: auto;
-
-    }
-    
-    .connexion button{
-        min-width: 13.063em;
-        max-width: 14.063em;
-        height: 2.5em;
-        border-radius: 10px;
-        padding: 2 3 3 2 ;
-    
-        text-align: center;
-    
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-    }
-
-    /* Page Details Compte */
-
-    .detail_compte {
-        margin: 1em 0 2em;
-        gap: 2em;
-    }
-
-    .ChampCompte{
-        position: relative;
-    }
-
-    .detail_compte input{
-
-        position: absolute;
-        
-        width: 20em; 
-        height: 2em; 
-        border-radius: 10px;
-        padding-left: 0.75em;
-    
-        font-size: var(--taille-police-tel-h4);
-    }
-
-    .detail_compte img{
-        width: 24px;
-        height: auto;
-    }
-
-    .ChampCompte img{
-        width: 24px;
-        height: auto;
-
-    }
-    
-    .ChampCompte > label {
-        position: static;
-        margin-bottom: 5em;
-        text-align: left;
-    }
-
-    .ChampCompte select {
-        width: 100%;
-        padding: 0.5em;
-        font-size: var(--taille-police-tel-p);
-    }
-
-    .checkboxModif {
-        left: auto;
-        bottom: auto;
-        gap: 0.5em;
-        flex-direction: column;
-    }
-
-    .checkboxModif > input {
-        width: 1.5em;
-        height: 1.5em;
-    }
-
-    .checkboxModif > p {
-        font-size: var(--taille-police-tel-p);
-    }
-
-    .erreurModifCompte>img{
-        width: 2em;
-        height: auto;
-    }
-
-    .erreurModifCompte>p{
-        color: var(--couleur-annulation);
-        font-family: 'quattrocento-sans-italic';
-        font-size: var(--taille-police-tel-h6);
-    }
-
-    .detail_compte img{
-        width: 20px;
-        height: auto;
-    }
-    
-    .detail_compte button{
-        min-width: 13.063em;
-        max-width: 14.063em;
-        height: 2.5em;
-        border-radius: 1px;
-        padding: 2 3 3 2 ;
-    
-        text-align: center;
-    
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-    
-        gap:0.5em;
-    }
-    
-    .detail_compte button>p{
-        color: white;
-    
-        font-family: 'quattrocento-sans-bold';
-        font-size: var(--taille-police-tel-p);
-    }
-
-
-
-
-
-
-}
-
 /* Page Details Compte */
 
 .detail_compte{
@@ -2653,7 +2290,6 @@ On cache le label quand du contenu est tapé*/
     flex-direction: column;
     justify-content: center;
     align-items: center;
-
     gap: 3em;
     margin: 2em 0 3em;
 }
@@ -2681,12 +2317,9 @@ On cache le label quand du contenu est tapé*/
 .ChampCompte>label{
     font-family: 'montserrat-bold';
     font-size: var(--taille-police-h3);
-
     position: absolute;
-
     top: 25%;
     right: 15em;
-
     text-wrap: nowrap;
 }
 
@@ -2829,11 +2462,305 @@ On cache le label quand du contenu est tapé*/
     display: none;
 }
 
-<<<<<<< HEAD
 
-=======
->>>>>>> 20da246683448a63f1e3eee8271a19667214d89e
+/*428 926*/
+@media screen and (max-width: 500px) {
+
+    /* Page Création d'un Compte media query */
+    
+        .creaCompte {
+            padding: 1em; 
+            gap: 2em; 
+        }
+
+        .creaForm{
+            display: flex;
+            margin-right: 4em;
+            width: 15em;
+        }
+    
+        /* Form adjustments for input dimensions */
+        .creaForm>input, .creaForm>select {
+            width: 15em; 
+            height: 2em; 
+            font-size: var(--taille-police-tel-h4);   
+            border-radius: 5px;
+            padding: 0.5em; /* Add padding for better user experience */
+        }
+    
+    
+        .creaForm>#codePostalMembre,.creaForm>#numRueMembre{
+            width: 15em;
+        }
+    
+        .creaForm> #numTelMembre{
+            width: 7em;
+            margin-left: 8em;
+        }
+    
+        .creaForm>#numRueMembre{
+            width: 5em;
+        }
+    
+        #villeMembre,#nomRueMembre{
+            width: 15em;
+        }
+    
+        .creaForm>#mailMembre{
+            right: 2em;
+        }
+    
+        .creaForm>#complementAdrMembre{
+            width: 15em;
+        }
+    
+        #MDP>input, #MDPConfirm>input, #pseudoDiv>input{
+            width: 15em;
+        }
+    
+        /* Align elements vertically for smaller screens */
+        .creaCompte>div {
+            flex-direction: column;
+            align-items: stretch; /* Ensure full width for child elements */
+            gap: 1.5em; /* Adjust gap between fields */
+        }
+    
+        .creaForm>input[required]+label{
+            position: absolute;
+            left: 0.7em;
+            top: 0.5em;
+            border-radius: 5px;
+            font-family: 'quattrocento-sans-italic';
+            color: var(--couleur-placeholder);
+            font-size: var(--taille-police-tel-h4);
+        }
+        
+        .selectTypeOrga, #selectionPays{
+            border-color: var(--couleur-bordure-input);
+            width: 9em; 
+            height: 2.5em; 
+            border-radius: 5px;
+            font-family: 'quattrocento-sans-regular';
+        }
+        
+        #selectionPays{
+            left: 0.1em;
+            border-width: thin;
+            background-color: white;
+            font-size: var(--taille-police-tel-p);
+        }
+        
+        .erreurCreaMembre {
+            top: 4em;
+            gap: 0.5em;
+            font-size: var(--taille-police-tel-h6);
+        }
+        
+        .erreurCreaMembre>img{
+            width: 2em;
+            height: auto;
+        }
+        
+        .erreurCreaMembre>p{
+            color: var(--couleur-annulation);
+            font-family: 'quattrocento-sans-italic';
+            font-size: var(--taille-police-tel-h6);
+        }
+        
+        .creaForm {
+            position: relative; 
+            display: flex;
+            flex-direction: column; 
+            gap: 0.5em; 
+        }
+        
+        #checkboxShowMDP {
+            display: none; 
+        }
+        .eyeIcon {
+            display: block; 
+        }
+    
+        .creaCompte>.infosMDP{
+            flex-direction: column;
+            margin-top: 0.5em;
+            margin-left: 2em;
+            gap : 0.5em;
+        }
+    
+        .creaCompte img{
+            width: 24px;
+            height: 24px;
+        }
+
+    
+        #validationMDP{
+            left: 15.7em;
+        }
+    
+        /*footer*/
+    
+        .footer_logo {
+           display: none;
+        }
+    
+        .contact_info h3 {
+            font-size: var(--taille-police-tel-h3);
+            margin-bottom: 10px;
+        }
+    
+        .contact_info p {
+            margin: 5px 0;
+            font-size: var(--taille-police-tel-p);
+        }
+    
+    
+        .footer_right h3 {
+            font-size: var(--taille-police-tel-h3);
+            margin-bottom: 0.5em;
+        }
+    
+    
+        .footer_right ul li {
+            margin-bottom: 5px;
+        }
+    
+        .footer_container {
+            flex-direction: column; 
+            gap: 2em; 
+        }
+    
+        /*header*/
+    
+        #logoAccueil{
+            display: none;
+        }
+
+        #imgPact{
+            margin-left: 8.2em;
+        }
+    
+        #logoPact {
+            display: flex; 
+            justify-content: center;
+            align-items: center; 
+            height: 100%; 
+       
+        }
+    
+    
+        /* Page Connexion a un Compte*/
+        /* -- Style global -- */
+    
+        #connexionCompte input{
+            width: 15em; 
+            height: 2.5em; 
+            border-radius: 10px;
+            padding-left: 0.75em;
+        }
+    
+        #connexionCompte input, .connexion button{
+            font-size: var(--taille-police-tel-h4); 
+        }
+    
+        .connexion button>p{
+            color: white;
+            font-family: 'quattrocento-sans-bold';
+            font-size: var(--taille-police-tel-p);
+        }
+    
+        #connexionCompte img{
+            width: 2em;
+            height: auto;
+    
+        }
+        
+        #erreur img{
+            width: 2em;
+            height: auto;
+    
+        }
+        
+        .connexion button{
+            min-width: 13.063em;
+            max-width: 14.063em;
+            height: 2.5em;
+            border-radius: 10px;
+            padding: 2 3 3 2 ;
+        
+            text-align: center;
+        
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+        }
+    
+        /* Page Details Compte */
+        
+        .detail_compte input{
+            width: 15em; 
+            height: 2.5em; 
+            border-radius: 10px;
+
+            font-size: var(--taille-police-tel-h4);
+        }
+
+        .ChampCompte{
+            display: flex;
+            flex-direction: column; 
+            gap: 0.5em; 
+            
+        }
+        
+        .ChampCompte>label{
+            position: inherit;
+            font-family: 'montserrat-bold';
+            font-size: var(--taille-police-tel-h3);
+            left: 0.1em;  
+            
+        }
+
+        .detail_compte img{
+            width: 25px;
+            height: auto;
+        }
+        
+        .detail_compte button{
+            min-width: 9em;
+            max-width: 9em;
+            height: 2.5em;
+            border-radius: 10px;
+            padding: 2 3 3 2 ;
+        
+            text-align: center;
+        
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+        
+            gap:0.5em;
+        }
+
+        .detail_compte button>p{
+            color: white;
+        
+            font-family: 'quattrocento-sans-bold';
+            font-size: var(--taille-police-tel-p);
+        }
+        
+    }
+
+
+
 /* Page Liste des Offres */
+
+@media screen and (max-width: 500px) {
+    #triForm {
+        display: none;
+    }
+}
 
 /* -- Main -- */
 #main_liste {
@@ -2860,10 +2787,21 @@ On cache le label quand du contenu est tapé*/
     flex-direction: row;
     flex-wrap: wrap;
     font-family: 'quattrocento-sans-regular';
-    width: 61em;
+    width: 110%;
     padding: 1.5em;
     border-radius: 2.5em;
     border: 0.2em solid #000;
+}
+
+@media screen and (max-width: 500px) {
+    #liste_offres {
+        align-items: center;
+    }
+
+    .boite_apercu {
+        width: 90%;
+        flex-direction: column;
+    }
 }
 
 /* -- Réglage de la taille de l'image d'apperçu de l'offre -- */
@@ -2883,6 +2821,15 @@ On cache le label quand du contenu est tapé*/
 /* -- Définition de la taille de l'image d'ilustration de l'offre -- */
 #image_offre{
     border-radius: 30px;
+    width: 350px;
+    height: 260px;
+}
+
+@media screen and (max-width: 500px) {
+    #image_offre{
+        width: 300px;
+        height: 200px;
+    }
 }
 
 /* -- Mise en page des infos, du bouton de détails de l'offre et de l'état de l'offre -- */
@@ -2892,6 +2839,12 @@ On cache le label quand du contenu est tapé*/
     flex-direction: row;
     flex-wrap: wrap;
     width: 28em;
+}
+
+@media screen and (max-width: 500px) {
+    #infos_bouton_etat {
+        width: 100%;
+    }
 }
 
 /* -- Mise en page du titre de l'offre -- */
@@ -2954,6 +2907,12 @@ On cache le label quand du contenu est tapé*/
     align-items: center;
     margin-top: auto;
     gap: 1em;
+}
+
+@media screen and (max-width: 500px) {
+    .bouton_etat {
+        left: 0;
+    }
 }
 
 /* -- Style du bouton détails -- */
@@ -3022,7 +2981,7 @@ On cache le label quand du contenu est tapé*/
 }
 
 /* -- Mise en page d'une vignette d'offre -- */
-#boite_apercu_pro {
+.boite_apercu_pro {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -3123,7 +3082,7 @@ On cache le label quand du contenu est tapé*/
 /* -- Fin du css bouton "en ligne"/"hors ligne" -- */
 
 /* -- Réglage de la taille de l'image d'apperçu de l'offre -- */
-#boite_apercu_pro img {
+.boite_apercu_pro img {
     margin-right: 0.5em;
     margin-bottom: 3px;
     /* -- Alignement du texte avec le centre de l'image -- */
@@ -3261,7 +3220,6 @@ On cache le label quand du contenu est tapé*/
 
 /* Style pour le titre principal (NIDHISH) */
 
-<<<<<<< HEAD
 /* IMAGES APERÇU */
 .creation_offre_main #images-apercu {
     text-align: end;
@@ -3336,7 +3294,7 @@ On cache le label quand du contenu est tapé*/
 }
 
 .creation_offre_main .active, .creation_offre_main .dot:hover {
-    background-color: #111111;
+    background-color: #ffffff;
 }
 
 .creation_offre_main .fade {
@@ -3365,17 +3323,6 @@ On cache le label quand du contenu est tapé*/
     margin-right: 10px;
 }
 
-=======
-/*Images*/
-#uploaded-images-container img {
-    width: 100px;
-    height: 100px;
-    object-fit: cover;
-    border: 1px solid #ddd;
-    margin-right: 10px;
-}
-
->>>>>>> 20da246683448a63f1e3eee8271a19667214d89e
 
 .erreurOffreMembre {
     display: flex;
@@ -4937,4 +4884,269 @@ On cache le label quand du contenu est tapé*/
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+}
+
+/* Menu Tri/Filtre */
+
+.menuTriFiltre {
+    position: fixed;
+    top: 10%;
+    left:0.2%;
+    border: 3px solid var(--couleur-primaire);
+    border-radius: 10px;
+    padding: 20px;
+    width: 20%;
+    background-color: #fff;
+}
+
+.section-tri,
+.section-filtre {
+    margin-bottom: 20px;
+    font-family: 'quattrocento-sans-regular';
+}
+
+.menuTriFiltre h3 {
+    font-weight: bold;
+}
+
+.tri-prix,
+.tri-autre {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.tri-autre{
+    visibility: hidden;
+}
+
+.menuTriFiltre label {
+    margin-right: 10px;
+    display: inline-block;
+    align-items: center;
+    padding-left: 15px;
+    text-indent: -15px;
+}
+
+.catégorie,
+.lieu,
+.date,
+.statut,
+.intervalle-prix,
+.fourchette-note {
+    margin-top: 10px;
+}
+
+.champ-prix {
+    width: 50px;
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.fourchette-note label {
+    margin-right: 5px;
+}
+
+.menuTriFiltre input[type="checkbox"] {
+    /*appearance: none;  !!!!!!!!!!!!!!!!!!!!!!!! */
+    width: 20px;
+    height: 20px;
+    background-color: #fff;
+    border: 2px solid #000000;
+    border-radius: 20%;
+    cursor:pointer;
+    vertical-align: bottom;
+    position: relative;
+    top: 3px;
+    overflow: hidden;
+
+}
+
+.menuTriFiltre input[type="checkbox"]:hover {
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.menuTriFiltre input[type="number"],
+.menuTriFiltre input[type="text"] {
+    background-color: #fff;
+    border: 2px solid #ddd;
+}
+
+.menuTriFiltre input[type="reset"] {
+    background-color: var(--couleur-annulation);
+    color: white;
+    padding: 10px 15px;
+    border : none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.menuTriFiltre input[type="date"] {
+    background-color: #fff;
+    border: 2px solid #ddd;
+    width:50%;
+    height:30%
+}
+
+.menu-TF-head {
+    display: flex;
+    align-items: center;
+    font-family: 'montserrat-bold';
+}
+
+.menu-TF-head img {
+    margin-right: 20%;
+    width: 50px;
+    height: 50px;
+}
+
+.menu-Periode-head {
+    display: flex;
+    align-items: center;
+}
+
+.menu-Periode-head img {
+    margin-right: 5%;
+    width: 30px;
+    height: 30px;
+}
+
+@media screen and (max-width: 500px) {
+    /* Menu Tri/Filtre */
+
+    .menuTriFiltre {
+        position: fixed;
+        top: 10%;
+        left:0.2%;
+        border: none;
+        border-radius: 10px;
+        padding: 20px;
+        width: 20%;
+        background-color: none;
+        height: 10%;
+    }
+
+    .menuTriFiltre h5 {
+        visibility:hidden;
+    }
+
+    .section-tri,
+    .section-filtre {
+        margin-bottom: 20px;
+    }
+
+    .menuTriFiltre h3 {
+        font-weight: bold;
+    }
+
+    .tri-prix,
+    .tri-autre {
+        display: flex;
+        align-items: center;
+        margin-top: 10px;
+        visibility: hidden;
+    }
+
+    .menuTriFiltre label {
+        margin-right: 10px;
+        display: inline-block;
+        align-items: center;
+        padding-left: 15px;
+        text-indent: -15px;
+        visibility: hidden;
+    }
+
+    .catégorie,
+    .lieu,
+    .date,
+    .statut,
+    .intervalle-prix,
+    .fourchette-note {
+        margin-top: 10px;
+        visibility: hidden;
+    }
+
+    .champ-prix {
+        width: 50px;
+        padding: 5px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        visibility: hidden;
+    }
+
+    .fourchette-note label {
+        margin-right: 5px;
+        visibility: hidden;
+    }
+
+    .menuTriFiltre input[type="checkbox"] {
+        /*appearance: none;  !!!!!!!!!!!!!!!!!!!!!!!! */
+        width: 20px;
+        height: 20px;
+        background-color: #fff;
+        border: 2px solid #000000;
+        border-radius: 20%;
+        cursor:pointer;
+        vertical-align: bottom;
+        position: relative;
+        top: 3px;
+        overflow: hidden;
+        visibility: hidden;
+
+    }
+
+    .menuTriFiltre input[type="checkbox"]:hover {
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        visibility: hidden;
+    }
+
+    .menuTriFiltre input[type="number"],
+    .menuTriFiltre input[type="text"] {
+        background-color: #fff;
+        border: 2px solid #ddd;
+        visibility: hidden;
+    }
+
+    .menuTriFiltre input[type="reset"] {
+        background-color: var(--couleur-annulation);
+        color: white;
+        padding: 10px 15px;
+        border : none;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: bold;
+        visibility: hidden;
+    }
+
+    .menuTriFiltre input[type="date"] {
+        background-color: #fff;
+        border: 2px solid #ddd;
+        width:50%;
+        height:30%;
+        visibility: hidden;
+    }
+
+    .menu-TF-head {
+        display: flex;
+        align-items: center;
+    }
+
+    .menu-TF-head img {
+        margin-right: 20%;
+        width: 50px;
+        height: 50px;
+    }
+
+    .menu-Periode-head {
+        display: flex;
+        align-items: center;
+    }
+
+    .menu-Periode-head img {
+        margin-right: 5%;
+        width: 30px;
+        height: 30px;
+    }
 }

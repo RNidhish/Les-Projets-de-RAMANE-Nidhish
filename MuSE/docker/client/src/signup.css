@@ -1,0 +1,194 @@
+/* Utilisation de tes variables */
+:root {
+    --bg-color: #446fa0;
+    --card-bg: rgba(214, 220, 223, 0.2);
+    --accent: #7da8c8;
+    --accent-light: #9dc5dd;
+    --accent-dark: #5d8cb5;
+    --accent-fill: rgba(77, 123, 168, 0.25);
+}
+
+/* --- CARD (Glassmorphism adapté) --- */
+.auth-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  max-width: 500px;
+  width: 100%;
+}
+
+/* --- GENRE CHIPS (Bulles de sélection) --- */
+.genre-chip {
+  background: var(--accent-fill);
+  border: 1px solid var(--accent) !important;
+  color: #ffffff;
+  padding: 8px 18px;
+  border-radius: 100px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.genre-chip:hover {
+  background: var(--accent-dark);
+  transform: translateY(-2px);
+}
+
+.genre-chip.active {
+  background: var(--accent-light) !important;
+  color: #2c4a6d !important; /* Texte plus foncé pour la lisibilité sur fond clair */
+  font-weight: 600;
+  border-color: white !important;
+  box-shadow: 0 4px 15px rgba(125, 168, 200, 0.4);
+}
+
+/* --- CUSTOM SLIDERS (Audio Features) --- */
+.slider-container {
+  margin-bottom: 25px;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 5px;
+  outline: none;
+  margin-top: 10px;
+}
+
+/* Le bouton du curseur pour Chrome/Edge/Safari */
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--accent-light);
+  border: 2px solid white;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.3);
+  background: white;
+}
+
+/* --- TITRES --- */
+.section-title {
+  font-family: 'sf-bold', sans-serif;
+  color: white;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 15px;
+  margin-top: 25px;
+  border-left: 3px solid var(--accent-light);
+  padding-left: 10px;
+}
+
+/* --- INPUTS & SELECT --- */
+.signup-input, .step2-select {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+
+.signup-input:focus, .step2-select:focus {
+  border-color: var(--accent-light) !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+
+.password-checklist p {
+  margin: 4px 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4); /* Gris par défaut */
+  transition: all 0.3s ease;
+}
+
+/* Quand un critère est rempli, on utilise ton bleu clair */
+.password-checklist p.valid {
+  color: var(--accent-light);
+  transform: translateX(5px);
+  font-weight: bold;
+}
+
+.error-message {
+  background: rgba(255, 75, 43, 0.1);
+  color: #ff4b2b;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ff4b2b;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+/* --- STRUCTURE DU FORMULAIRE --- */
+.form-body-column {
+  display: flex;
+  flex-direction: column;
+  /* Utilise gap pour espacer automatiquement tous les enfants directs */
+  gap: 20px; 
+  margin-top: 10px;
+}
+
+/* --- GROUPES DE CHAMPS --- */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* Espace entre le label et l'input */
+  margin-bottom: 5px; /* Un peu de marge supplémentaire au cas où */
+}
+
+/* --- LABELS --- */
+.field-label {
+  color: var(--accent-light);
+  font-size: 14px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.pw-wrap {
+    width: 100%;
+}
+
+.pw-input {
+    width: 100%;
+    padding-right: 45px !important;
+    box-sizing: border-box;
+}
+
+.eye-btn {
+    transition: opacity 0.2s ease;
+}
+
+.eye-btn:hover {
+    opacity: 0.7;
+}
+
+.password-checklist {
+  margin-top: 5px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  /* Pour bien séparer visuellement la checklist du champ suivant */
+  margin-bottom: 10px; 
+}
+
+/* --- BOUTON DE NAVIGATION --- */
+.btn-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 30px; /* Donne de l'air avant les boutons de validation */
+  gap: 15px;
+}

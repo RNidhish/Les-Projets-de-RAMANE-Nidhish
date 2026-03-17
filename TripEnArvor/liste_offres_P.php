@@ -1,4 +1,5 @@
 <?php
+    date_default_timezone_set("Europe/Paris");
     session_start();
     if (!isset($_SESSION['identifiant'])){
         $_SESSION['identifiant']='';  
@@ -10,11 +11,93 @@
         $_SESSION['estPrive']=false;  
     }
     $_SESSION['estMembre'] = false;
-    if ($_SESSION['estMembre']){
+    if ($_SESSION['estMembre'] || $_SESSION['identifiant']==''){
         header("Location: ./liste_offres_M_V.php");
         exit();
     }
     require_once("db_connection.php");
+
+    // fonction qui dit si il y a une difference d'une heure entre heure1 et heure2 (heure1 doit etre plus grande que heure2)
+    function ferme_bientot($heure1, $heure2){
+        // explode les heures en un tableau heures, minutes, secondes
+        $tab=explode(":", $heure1); 
+        $tab2=explode(":", $heure2);
+
+        // recuperation des heures
+        $h=$tab[0];
+        $h2=$tab2[0];
+
+        $ht=$h-$h2;
+
+        if($ht == 1){
+            return true;
+        }
+
+        return false;
+    }
+
+    function etat_ouverture($idOffre){
+        global $dbh;
+        // fonction qui dit si l'offre est ouverte, fermée ou bientôt fermée
+        $date = getdate();
+        $aujourdhui = $date['wday'];
+
+        switch ($aujourdhui) {
+            case 0:
+                $aujourdhui = 'Dimanche';
+                break;
+            case 1:
+                $aujourdhui = 'Lundi';
+                break;
+            case 2:
+                $aujourdhui = 'Mardi';
+                break;
+            case 3:
+                $aujourdhui = 'Mercredi';
+                break;
+            case 4:
+                $aujourdhui = 'Jeudi';
+                break;
+            
+            case 5:
+                $aujourdhui = 'Vendredi';
+                break;
+            case 6:
+                $aujourdhui = 'Samedi';
+                break;
+            
+            default:
+                break;
+        }
+        // recuperation de la ligne correspondant au jour d'aujourd'hui et a l'id de l'offre
+        $stmt = $dbh->prepare("SELECT * FROM pact._assigner natural join pact._horaire where jour = '$aujourdhui' AND identifiant_o = '$idOffre'");
+        $stmt->execute();
+        $resultHoraire = $stmt->fetchAll();
+        if(empty($resultHoraire)){
+            return 'Fermé';
+        }
+
+        foreach($resultHoraire as $key => $value){
+            if (ferme_bientot($value['fermeturematin'], date("H:i:a")) || ferme_bientot($value['fermeturesoir'], date("H:i:a"))){
+                return "Ferme bientôt";
+            }
+            elseif ($value['fermeturematin'] < date("H:i:a") && date("H:i:a") <= $value['ouverturesoir']){
+                return "Ferme bientôt";
+            }
+            elseif ($value['fermeturesoir'] < date("H:i:a") && date("H:i:a") <= $value['ouverturematin']){
+                return "Fermé";
+            }
+            elseif ($value['ouverturematin'] <= date("H:i:a") && date("H:i:a") < $value['fermeturematin']) {    
+                return "Ouvert";
+            }
+            elseif ($value['ouverturesoir'] <= date("H:i:a") && date("H:i:a") < $value['fermeturesoir']) {
+                return "Ouvert";
+            }
+            else{
+                return "Fermé";
+            }
+        }
+    }
 ?>
 <!DOCTYPE html>
 <html>
@@ -22,22 +105,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PACT - Offres</title>
-    <link rel="stylesheet" href="styleListeOffres.css">
+    <link rel="stylesheet" href="styleGlobal.css">
+    <link rel="icon" href="images/logo.png">
 </head>
+
+<?php
+    require_once('./deconnexion_auto.php');
+?>
+<!-- Empêche la déconnexion -->
+<?php
+    $preventDecoPHP=false;
+?>
+<script>
+    var preventDecoJS=false;
+</script>
+
 <body>
     <!-- Header -->
-    <header id = "header_pro">
-        <!-- bouton logo de retour a l'accueil -->
-        <a href="liste_offres_M_V.php">
+    <header id="header_pro">
+        <a id="hrefLogoAccueilPro" href="liste_offres_P.php">
             <img src="./images/logo.png" alt="PACT Logo">
         </a>
         <div id="recherche_boite_pro">
-            <input type="text" placeholder="Rechercher une offre">
+            <input id = "MonMotCle" type="text" placeholder="Rechercher une offre">
             <button id="recherche_btn">
                 <img src="./images/loupe.png" alt="Search">
             </button>
         </div>
-        
+
         <!-- Menu Dropdown -->
         <?php
         if ($_SESSION['identifiant']!=''){
@@ -50,8 +145,13 @@
                     <div class="bloc-links_pro">
                         <ul>
                             <li>
-                                <a href="#">Mes infos</a>
+                                <a id="hrefDetailsCompte" href="details_compte.php">Mes infos</a>
                             </li>
+                            <script>
+                                document.getElementById("hrefDetailsCompte").addEventListener("click", function(e){
+                                    preventDecoJS=true;
+                                });
+                            </script>
                             <li>
                                 <a href="deconnexion.php">Se déconnecter</a>
                             </li>
@@ -75,6 +175,7 @@
     <main id="main_liste">
         <!-- Début de la création de la liste des offres -->
         <div id = "liste_offres_pro">
+            <h2 id = "resultRecherche"></h2>
             <?php
             $idPro = $_SESSION['identifiant'];
             // Récuperation de toute les offres dans la base de données
@@ -84,17 +185,25 @@
             <form id = "btn_creer_offre_pro" method="POST" action="./Creation_offre.php">
                 <input type="submit" name=<?php echo '"'.$idPro.'"'?> value="Créer une offre"></input>
             </form>
+            <script>
+                document.getElementById("btn_creer_offre_pro").addEventListener("click", function(e){
+                    preventDecoJS=true;
+                });
+            </script>
             <?php
             if ($stmt->rowCount() == 0) {
                 ?><h1>Vous n'avez pas d'offre</h1>
                 <?php
             }
             $resultOffre = $stmt->fetchAll();
+            foreach ($resultOffre as $cle => $valeur){
+                $tabOffres[] = $valeur['identifiant_o'];
+            }
             // Boucle for qui boucle pour le nombre d'offre dans la bdd
             foreach ($resultOffre as $key => $value) {
                 ?>
                 <!-- Début de la création de la vignette d'une offre -->
-                <section id = "boite_apercu_pro">
+                <section id=<?php echo $value['identifiant_o']?> class = "boite_apercu_pro">
                     <!-- Article contenant la date de derniere mise à jour de l'offre, le type d'offre, l'image d'illustration et le bouton de mise "en ligne"/"hors ligne" -->
                     <article id = "droite_boite_pro">
                         <h6 id = "date_maj">
@@ -157,36 +266,36 @@
                             $resultImgOffre = $stmt2->fetch();
                         ?>
                         <?php
-                            // On regarde si l'offre a une image qui lui est associée, si elle n'en a pas on mets la puce de catégorie a la place
+                            // On regarde si l'offre a une image qui lui est associée, si elle n'en a pas on mets une image d'illustration a la place
                             if($stmt2->rowCount() == 0){
                                 switch ($value['categorie']){
                                     case 'Restaurant':
                                         ?>
-                                        <img src="./images/restaurant.png" alt="Icone Categorie" width=350 height=260>
+                                        <img id="image_offre" src="./images/illu_resto.jpg" alt="Image illustration" width=350 height=260>
                                         <?php
                                         break;
                                     
                                     case 'Visite':
                                         ?>
-                                        <img src="./images/musee.png" alt="Icone Categorie" width=350 height=260>
+                                        <img id="image_offre" src="./images/illu_visite.jpg" alt="Image illustration" width=350 height=260>
                                         <?php
                                         break;
                                     
                                     case 'Activité':
                                         ?>
-                                        <img src="./images/velo.png" alt="Icone Categorie" width=350 height=260>
+                                        <img id="image_offre" src="./images/illu_activite.jpg" alt="Image illustration" width=350 height=260>
                                         <?php
                                         break;
 
                                     case 'Spectacle':
                                         ?>
-                                        <img src="./images/billet.png" alt="Icone Categorie" width=350 height=260>
+                                        <img id="image_offre" src="./images/illu_spectacle.jpg" alt="Image illustration" width=350 height=260>
                                         <?php
                                         break;
 
                                     case "Parc d'attractions":
                                         ?>
-                                        <img src="./images/attraction.png" alt="Icone Categorie" width=350 height=260>
+                                        <img id="image_offre" src="./images/illu_attraction.jpg" alt="Image illustration" width=350 height=260>
                                         <?php
                                         break;
 
@@ -207,8 +316,9 @@
                         ?>
                         <!-- Bouton de mise "en ligne"/"hors ligne" -->
                         <form id="form" action="update.php" method="post">
-                            <label class="switch">
-                                <input type="checkbox" id="toggleSwitch" name=<?php echo '"'.$idOffre.'"';
+                            <input type="hidden" name="idOffre" value=<?php echo '"'.$idOffre.'"'?>>
+                            <label class="switch_liste">
+                                <input type="checkbox" class="toggleSwitch" name=<?php echo '"'.$idOffre.'"';
                                 // Vérification de l'etat en ligne ou hors ligne de l'offre
                                 $enLigne = $value['enligne'];
                                 // Si l'offre est en ligne alors on check par defaut la checkbox
@@ -222,17 +332,10 @@
                                 <?php
                                 }
                                 ?>
+                                
                                 <span></span>
                             </label>
                         </form>
-                        <script>
-                            let toggleSwitch = document.getElementById('toggleSwitch');
-                            toggleSwitch.checked = localStorage.getItem('switchState') === 'true';
-                            toggleSwitch.addEventListener('change', function() {
-                                localStorage.setItem('switchState', this.checked);
-                                this.form.submit(); // envoie
-                            });
-                        </script>
                     </article>
                     <!-- Div englobant les infos, le bouton de détails de l'offre et l'état de l'offre(Ouvert/Fermé) -->
                     <div id = "infos_bouton_etat_pro">
@@ -292,51 +395,53 @@
                                 ?>
                             </div>
                         </article>
-                        <!-- Article contenant l'état de l'offre et le bouton d'accès au détails de l'offre -->
-                        <article id = "bouton_etat_pro">
-                            <!-- Changement d'état (fermé, ouvert ou ferme bientot) de l'offre -->
-                            <?php
-                                $etat = "Ouvert";
+                        <?php
+                            $etat = etat_ouverture($idOffre);
+                        ?>
+                            <!-- Article contenant l'état de l'offre et le bouton d'accès au détails de l'offre -->
+                            <article class = "bouton_etat_pro" <?php if ($etat == 'Fermé'){ echo 'id = "etat_ferme"'; } elseif ($etat == 'Ouvert'){ echo 'id = "etat_ouvert"'; } elseif ($etat == 'Ferme bientôt'){ echo 'id = "etat_bientot_f"'; }?>>
+                                <!-- Changement d'état (fermé, ouvert ou ferme bientot) de l'offre -->
+                                <?php
                                 switch ($etat) {
                                     case "Fermé":
                                         ?>
+                                        <h4 id = "etat_offre"><img src="./images/clockrouge.png" alt="Icone Etat" width='38'><?php echo $etat?></h4>
                                         <style>
                                             /* changement de la couleur de l'etat */
-                                            #bouton_etat_pro h4{
+                                            #etat_ferme{
                                                 color: #DB7979;
                                             }
                                             /* fin changement de la couleur de l'etat */
                                         </style>
-                                        <h4 id = "etat_offre_pro"><img src="./images/clockrouge.png" alt="Icone Etat"><?php echo $etat?></h4>
                                         <?php
                                         break;
                                     case "Ouvert":
                                         ?>
+                                        <h4 id = "etat_offre"><img src="./images/clockvert.png" alt="Icone Etat" width='38'><?php echo $etat?></h4>
                                         <style>
                                             /* changement de la couleur de l'etat */
-                                            #bouton_etat_pro h4{
+                                            #etat_ouvert{
                                                 color: #049B7F;
                                             }
                                             /* fin changement de la couleur de l'etat */
                                         </style>
-                                        <h4 id = "etat_offre_pro"><img src="./images/clockvert.png" alt="Icone Etat"><?php echo $etat?></h4>
                                         <?php
                                         break;
                                     case "Ferme bientôt":
                                         ?>
                                         <style>
                                             /* correction de l'emplacement du bouton */
-                                            #bouton_etat_pro{
-                                                left: 5em;
+                                            #etat_bientot_f{
+                                                left: 8.5em;
                                             }
                                             /* fin correction de l'emplacement du bouton */
                                             /* changement de la couleur de l'etat */
-                                            #bouton_etat_pro h4{
+                                            #etat_bientot_f{
                                                 color: orange;
                                             }
                                             /* fin changement de la couleur de l'etat */
                                         </style>
-                                        <h4 id = "etat_offre_pro"><img src="./images/clockorange.png" alt="Icone Etat"><?php echo $etat?></h4>
+                                        <h4 id = "etat_offre"><img src="./images/clockorange.png" alt="Icone Etat" width='38'><?php echo $etat?></h4>
                                         <?php
                                         break;
                                     default:
@@ -346,11 +451,16 @@
                             <form id = "btn_details_pro" method="POST" action="./details-offre-back-office.php">
                                 <input type="submit" name=<?php echo '"'.$value['identifiant_o'].'"'?> value="Détails"></input>
                             </form>
+                            <script>
+                                document.getElementById("btn_details_pro").addEventListener("click", function(e){
+                                    preventDecoJS=true;
+                                });
+                            </script>
                         </article>
                     </div>
                     <!-- Fin du div "infos_bouton_etat_pro" -->
                     <!-- Article contenant la note moyenne de l'offre et son nombre d'avis total -->
-                    <article id = "note_avis_pro">
+                    <article id = "note_avis_pro" hidden>
                         <h5 id = "note_offre_pro"><img src="./images/etoile.png" alt="Icone Note"><?php echo $value['note'] ?></h5>
                         <h6 id = "nb_avis_offre_pro">(<?php echo $value['nombreavis'] ?> avis)</h6>
                     </article>
@@ -360,36 +470,89 @@
             }
             ?>
         </div>
+        <script>
+            let toggleSwitchs = document.getElementsByClassName('toggleSwitch');
+            console.log(toggleSwitchs);
+            for (let toggleSwitch of toggleSwitchs){
+                toggleSwitch.addEventListener('change', function() {
+                    this.form.submit(); // envoie
+                });
+            }
+        </script>
+        <!-- Script de la recherche -->
+        <script>
+                let ancienTailleMC = 0;
+                async function rechercheMotcle() {
+                    document.querySelector("#resultRecherche").innerHTML = ""
+                    let motCle = document.querySelector("#MonMotCle").value;
+                    console.log(motCle)
+                    <?php echo 'let tabOffres = ' . json_encode($tabOffres) . ';';?>
+                    let tableauOffres = [];
+                    if (motCle.length > 2) {
+                        const req = await fetch(`https://ben7.ventsdouest.dev/recherche.php?motCle=${motCle}`)
+                        const json = await req.json()
+                        if(motCle.length < ancienTailleMC){
+                            for(let offre of tabOffres){
+                                document.getElementById(offre).style.display = 'flex';
+                            }
+                        }
+                        else{
+                            ancienTailleMC = motCle.length;
+                        }
+                        if(json.length > 0){
+                            json.forEach((result) => {
+                                tableauOffres.push(result.identifiant_o)
+                            });
+                            console.log(tableauOffres)
+                            let tabExclusion = tabOffres.filter((e) => !tableauOffres.includes(e))
+                            for (let offre of tabExclusion){
+                                document.getElementById(offre).style.display = 'none';
+                            }
+                        }
+                        else{
+                            for (let offre of tabOffres){
+                                document.getElementsByClassName("boite_apercu_pro")[offre].style.display = 'none';
+                            }
+                            document.querySelector("#resultRecherche").innerHTML = "Aucune offre correspondant à votre recherche n'a été trouvée"
+                        }
+                    }
+                    else{
+                        for (let offre of tabOffres){
+                            document.getElementById(offre).style.display = 'flex';
+                        }
+                    }
+                    motCle = document.querySelector("#MonMotCle").value;
+                }
+                document.getElementById('MonMotCle').addEventListener('keydown', rechercheMotcle)
+            </script>
         <!-- Fin de la création de la liste des offres -->
     </main>
 
     <!--Footer-->
-    <footer id = "footer_pro">
-        <!-- Section englobant tout le footer -->
-        <section id="footer_container">
-            <!-- Article contenant le logo PACT -->
-            <article id="footer_logo">
-                <img src="./images/logo.png" alt="PACT Logo" id="footer-logo">
-            </article>
-            <!-- Article contenant les informations de contacts du site -->
-            <article id="contact_info">
-                <h3>Nous contacter</h3>
-                <p>Rue Edouard Branly, 22300<br>Lannion</p>
-                <p>02 96 48 36 57</p>
-                <a href="mailto:tripenarvor@outlook.fr">tripenarvor@outlook.fr</a>
-            </article>
-            <!-- Article contenant les informations légales du site -->
-            <article id="footer_right">
-                <h3>Informations légales</h3>
-                <ul>
-                    <li><a href="#">Mentions légales</a></li>
-                    <li><a href="#">Conditions générales de ventes</a></li>
-                    <li><a href="#">Données personnelles</a></li>
-                    <li><a href="#">Gestions des cookies</a></li>
-                </ul>
-            </article>
-        </section>
-    </footer>
+    <footer class="fond_pro">
+    <div class="footer_container">
+        <div class="footer_logo">
+            <img src="./images/logo.png" alt="PACT Logo" class="footer-logo">
+        </div>
+        
+        <div class="contact_info">
+            <h3>Nous contacter</h3>
+            <p>Rue Edouard Branly, 22300<br>Lannion</p>
+            <p>02 96 48 36 57</p>
+            <a href="mailto:tripenarvor@outlook.fr">tripenarvor@outlook.fr</a>
+        </div>
+
+        <div class="footer_right">
+            <h3>Informations légales</h3>
+            <ul>
+                <li><a href="#">Mentions légales</a></li>
+                <li><a href="#">Conditions générales de ventes</a></li>
+                <li><a href="#">Données personnelles</a></li>
+                <li><a href="#">Gestions des cookies</a></li>
+            </ul>
+        </div>
+    </div>
+</footer>
     <script src="menu_pro.js"></script>
 </body>
 </html>

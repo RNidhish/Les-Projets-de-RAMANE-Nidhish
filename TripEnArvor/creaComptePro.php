@@ -107,7 +107,7 @@
     if(!isset($_POST['mdpDemandePro'])){
 ?>
 
-<DOCTYPE html>
+<!DOCTYPE html>
 <html>
    <head>
         <meta charset="utf-8">
@@ -640,7 +640,7 @@
         if($tabInputs['numTelPro']['valeur']=='' || preg_match('/^(0?[1-9]((\d{8})|( [0-9]{2}){4}))$/', $tabInputs['numTelPro']['valeur'])) {
             $tabInputs['numTelPro']['valide'] = true;
         }
-        if ($tabInputs['numTelPro']['valeur']!='' && telDejaDansBDD($tabInputs['numTelPro']['valeur'], $_POST['selectPays'])) {
+        if ($tabInputs['numTelPro']['valeur']!='' && telDejaDansBDD($tabInputs['numTelPro']['valeur'], '+33')) {
             $tabInputs['numTelPro']['nonUtilise'] = false;
         }
 
@@ -689,6 +689,8 @@
             } else{
                 $_SESSION['estPrive'] = false;
             }
+
+            setEnLigneCompte($_SESSION['identifiant'], $_SESSION['estMembre'], $_SESSION['estPrive']);
 
             // Coupe la connexion à la base de données
             global $dbh;

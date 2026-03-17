@@ -196,7 +196,7 @@
                                 });
                             </script>
                             <li>
-                                <a href="liste_offres_M_V.php">Se déconnecter</a>
+                                <a href="deconnexion.php">Se déconnecter</a>
                             </li>
                         </ul>
                     </div>
@@ -214,12 +214,18 @@
         ?>
     </header>
         <main>
+        <a href="fonctionsFacture.php?idOffre=<?php echo $id ?>" target="_blank" class="telecharger"><button class="telecharger">Télécharger ma dernière facture <img src="images/telecharger.png" alt="editer"></button></a>
             <section id="section-infos"> <!--Infos générales de l'pact.offrerestaurant-->
                 <article>
                     <div>
                         <div class="ensemble">
                             <!--Changer index.php par liste_offres_M.php-->
-                            <a href="index.php"><img src="images/retour.png" alt="retour" id="retour"></a>
+                            <a href="index.php" id="boutonRetour"><img src="images/retour.png" alt="retour" id="retour"></a>
+                            <script>
+                                document.getElementById("boutonRetour").addEventListener("click", function(e){
+                                    preventDecoJS=true;
+                                });
+                            </script>
                             <?php
                                 $stmt = $dbh->prepare("SELECT categorie FROM pact._offre WHERE _offre.identifiant_o = '$id'");
                                 $stmt->execute();
@@ -317,7 +323,7 @@
                         </div>
                     </div>
                     <div class="ensemble">
-                        <img src="images/etoile.png" alt="etoile" class="logo">
+                        <img src="images/etoile.png" alt="etoile" class="logo" hidden>
                         <?php
                             $stmt = $dbh->prepare("SELECT note,nombreavis FROM pact.$vue WHERE $vue.$identifiant = '$id'");
                             $stmt->execute();
@@ -327,12 +333,12 @@
                                 $stmt2->execute();
                                 $result2 = $stmt2->fetch();
                         ?>
-                                <p><?php echo $result['note'] . " (" . $result['nombreavis'] . " avis) | <u>" . $result2['gammeprix'] . "</u></p>"; ?></p>
+                                <p hidden><?php echo $result['note'] . " (" . $result['nombreavis'] . " avis) | <u>" . $result2['gammeprix'] . "</u></p>"; ?></p>
                         <?php
                             }
                             else{
                         ?>
-                                <p><?php echo $result['note'] . " (" . $result['nombreavis'] . " avis)"?></p>
+                                <p hidden><?php echo $result['note'] . " (" . $result['nombreavis'] . " avis)"?></p>
                         <?php
                             }
                         ?>
@@ -584,7 +590,7 @@
                                     $stmt->execute();
                                     $result = $stmt->fetch();
                                 ?>
-                                <p><?php echo $result['typerepas']; ?></p>  
+                                <p><?php if (!(empty($result))) {echo $result['typerepas'];} ?></p>  
                             <?php
                             }
                             if ($categorie == 'Activité') {
@@ -622,7 +628,7 @@
                             }
                             if ($categorie == "Parc d'attractions") {
                             ?>
-                                <h3>A faire(Liste des attractions)</h3>
+                                <h3>Liste des attractions</h3>
                             <?php
                             }
                         ?>
@@ -639,27 +645,96 @@
                         </script>
                     </div>
                         <?php
-                        $requete = $dbh->prepare("SELECT identifiant_hor FROM pact._assigner WHERE identifiant_o = '$id'");
+                        $requete = $dbh->prepare("SELECT * FROM pact.assigner WHERE identifiant_o = '$id' ORDER BY 
+                        CASE
+                            WHEN jour = 'Lundi' THEN 1
+                            WHEN jour = 'Mardi' THEN 2
+                            WHEN jour = 'Mercredi' THEN 3
+                            WHEN jour = 'Jeudi' THEN 4
+                            WHEN jour = 'Vendredi' THEN 5
+                            WHEN jour = 'Samedi' THEN 6
+                            WHEN jour = 'Dimanche' THEN 7
+                        END ASC");
                         $requete->execute();
-                        $idHoraires = $requete->fetchAll();
+                        $infosHoraires = $requete->fetchAll();
+                        //print_r($infosHoraires);
                         ?>
                     <table>
                         <?php
-                        foreach ($idHoraires as $key => $value) {
-                            $id_hor = $value['identifiant_hor'];
-                            $requete = $dbh->prepare("SELECT * FROM pact._horaire WHERE identifiant_hor = '$id_hor'");
-                            $requete->execute();
-                            $infosHoraires = $requete->fetchAll()[0];
+                        foreach ($infosHoraires as $key => $value) {
+                            if (!((substr($infosHoraires[$key]['ouverturematin'], 0, 5) == "00:00") && (substr($infosHoraires[$key]['fermeturematin'], 0, 5) == "00:00") && (substr($infosHoraires[$key]['ouverturesoir'], 0, 5) == "00:00") && (substr($infosHoraires[$key]['fermeturesoir'], 0, 5) == "00:00"))) {
                         ?>
-                        <tr>
-                            <td><?php echo $infosHoraires['jour'] ?></td>
-                            <td><?php echo substr($infosHoraires['ouverturematin'], 0, 5) ?> - <?php echo substr($infosHoraires['fermeturematin'], 0, 5) ?></td>
-                            <td><?php echo substr($infosHoraires['ouverturesoir'], 0, 5) ?> - <?php echo substr($infosHoraires['fermeturesoir'], 0, 5) ?></td>
-                        </tr>
+                                <tr>
+                                    <td><?php echo $infosHoraires[$key]['jour'] ?></td>
+                                    <td><?php if ((substr($infosHoraires[$key]['ouverturematin'], 0, 5) == "00:00") && (substr($infosHoraires[$key]['fermeturematin'], 0, 5) == "00:00")) {echo "fermé";} else {echo substr($infosHoraires[$key]['ouverturematin'], 0, 5) ?> - <?php echo substr($infosHoraires[$key]['fermeturematin'], 0, 5);} ?></td>
+                                    <td><?php if ((substr($infosHoraires[$key]['ouverturesoir'], 0, 5) == "00:00") && (substr($infosHoraires[$key]['fermeturesoir'], 0, 5) == "00:00")) {echo "fermé";} else {echo substr($infosHoraires[$key]['ouverturesoir'], 0, 5) ?> - <?php echo substr($infosHoraires[$key]['fermeturesoir'], 0, 5);} ?></td>
+                                </tr>
+                        <?php
+                            }
+                        ?>
                         <?php
                         }
                         ?>
                     </table>
+                </section>
+            </div>
+            <div style="display:none;">
+                <section class="bloc"> <!--Avis-->
+                    <div>
+                        <h4>Avis</h4>
+                    </div>
+                    <input id="titreAvis" name="Titre" placeholder="Excellent, sublime..." limit="50"></input>
+                    <textarea id="descriptionAvis" name="Avis" placeholder="L'endroit parfait pour une soirée tranquille..." limit="500"></textarea>
+                    <button id="buttonCreateAvis">Ajouter un avis</button>
+
+                    <!-- Afficher les avis -->
+                    <div id="scrollAvis"></div> 
+                    <script>
+                        
+                        async function supprimerAvis(){
+                            await fetch(`https://ben7.ventsdouest.dev/gestionAvis.php?idOffre=${<?php echo json_encode($_SESSION['idOffre']); ?>}&supprimer=true`);
+                            
+                            afficherAvis(); // Refresh les avis
+                        }
+
+                        async function afficherAvis(){
+                            let zoneAvis = document.getElementById("scrollAvis");
+                            let rep = await fetch(`https://ben7.ventsdouest.dev/gestionAvis.php`);
+                            let repHTML = await rep.json();
+                            zoneAvis.innerHTML = repHTML;
+                            
+                            var bnSupprimerAvis = document.getElementById("bnSupprimerAvis");
+                            if (bnSupprimerAvis!=null){
+                                bnSupprimerAvis.addEventListener("click", supprimerAvis);
+                            }
+                        }
+
+                        async function createAvis(){
+                            // Si l'utilisateur n'est pas connecté
+                            if (<?php echo json_encode($_SESSION['identifiant']) ?>==''){
+                                window.open(`https://ben7.ventsdouest.dev/page_connexion.php`, '_self') // On invite l'utilisateur de se connecter
+                            } else if (<?php echo json_encode($_SESSION['estMembre']) ?>){ // Sinon on publie son avis (on teste au cas où si on est connecté à un pro ou pas)
+                                
+                                let rep = await fetch(`https://ben7.ventsdouest.dev/gestionAvis.php?idOffre=${<?php echo json_encode($_SESSION['idOffre']); ?>}&publie=true`);
+                                let aDejaPublie = await rep.json();
+
+                                if (!aDejaPublie){ // Si il n'a pas déjà publié un avis
+                                    let titreAvis = encodeURIComponent(document.getElementById("titreAvis").value);
+                                    let descriptionAvis = encodeURIComponent(document.getElementById("descriptionAvis").value);
+
+                                    await fetch(`https://ben7.ventsdouest.dev/gestionAvis.php?idOffre=${<?php echo json_encode($_SESSION['idOffre']); ?>}&titreAvis=${titreAvis}&descriptionAvis=${descriptionAvis}`);
+
+                                    afficherAvis(); // Refresh les avis
+                                } else{
+                                    alert("Vous avez déjà publié un avis sur cette offre !");
+                                }
+                            }
+                        }
+
+                        document.getElementById("buttonCreateAvis").addEventListener("click", createAvis);
+
+                        afficherAvis(); // On affiche les avis dès que la page est chargée
+                    </script>
                 </section>
             </div>
         </main>
@@ -691,11 +766,4 @@
 
     </body>
     <script src="menu.js"></script>
-    <script>
-        window.addEventListener('beforeunload', function () {
-            if (!preventDecoJS && !<?php echo json_encode($preventDecoPHP) ?>){
-                navigator.sendBeacon('/deconnexion.php');
-            }
-        });
-    </script>
 </html>

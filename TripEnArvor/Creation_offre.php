@@ -1,6 +1,8 @@
 <?php
 
 session_start();
+require_once('db_connection.php');
+
 
 if (!isset($_SESSION['identifiant'])){
     $_SESSION['identifiant']='';  
@@ -12,6 +14,11 @@ if (!isset($_SESSION['estPrive'])){
     $_SESSION['estPrive']=false;  
 }
 
+$identifiant= $_SESSION['identifiant'];
+
+
+
+
 /*
 if ($_SESSION['estMembre']){
     header("Location: ./liste_offres_M_V.php"); // Renvoie vers la bonne page
@@ -19,108 +26,79 @@ if ($_SESSION['estMembre']){
 } 
 */
 
-//require_once('db_connection.php');
-
-
 // -- Constantes
 define('COULEUR_SECONDAIRE', '#049B7F');
 
- // -- Initialisation des variables de session
- if (!isset($_SESSION['verifdata'])){ // On vérifie si la variable a déjà été initialisée
-    $_SESSION['verifdata'] = false; // Verifie si la vérification des données a déjà été faite
-}
 
-// Sert lors d'une première création de compte ou lorsqu'une création à déjà été faite
-// (ça permet notamment de supprimer les données précedemment entrées)
+if (array_key_exists('titre', $_POST)) {
+    // Stoquer les données du formulaire dans des variables de session
+    $_SESSION['titre'] = $_POST['titre'];
+    if ($_SESSION['estPrive']){
+        $_SESSION['type_offre'] = $_POST['type_offre'];
+    }else{
+        $_SESSION['type_offre'] = 'Gratuite';
+    }
+    
+    $_SESSION['option_offre'] = $_POST['option_offre'];
+    $_SESSION['datePulie'] = $_POST['datePulie'];
+    $_SESSION['duree_Vis'] = $_POST['duree_Vis'];
+    $_SESSION['categorie'] = $_POST['categorie'];
+    $_SESSION['cuisine'] = isset($_POST['cuisine']) ? $_POST['cuisine'] : [];
+    $_SESSION['repas'] = isset($_POST['repas']) ? $_POST['repas'] : [];
+    $_SESSION['duree_ac'] = $_POST['duree_ac'];
+    $_SESSION['age_limite_ac'] = $_POST['age_limite_ac'];
+    //$_SESSION['prestations'] = $_POST['prestations'];
+    $_SESSION['duree_sp'] = $_POST['duree_sp'];
+    $_SESSION['age_limite_sp'] = $_POST['age_limite_sp'];
+    //$_SESSION['parc-plan'] = $_POST['parc-plan'];
+    $_SESSION['duree_visite'] = $_POST['duree_visite'];
+    $_SESSION['visite_guidee'] = isset($_POST['visite_guidee']) ? $_POST['visite_guidee'] : null;
+    $_SESSION['langues_visite'] = isset($_POST['langues_visite']) ? $_POST['langues_visite'] : [];
 
-if (!$_SESSION['verifdata']){
-    $_SESSION['tabInputsdata'] = [
-        'titre' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
+    $_SESSION['prestation'] = isset($_POST['prestation']) ? $_POST['prestation'] : [];
+    $_SESSION['prestation_name'] = $_POST['prestation_name'];
+    $_SESSION['prestation_description'] = $_POST['prestation_description'];
+    $_SESSION['attraction'] = isset($_POST['attraction']) ? $_POST['attraction'] : [];
+    $_SESSION['nb_attraction'] = $_POST['nb_attraction'];
+    $_SESSION['attraction_nom'] = $_POST['attraction_nom'];
 
-        'type_offre' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
+    if (isset($_FILES['parc-plan'])) {
+    
+        $uploadDir = "images_offres_parc/$identifiant/";
+    
+        // Vérification si le dossier existe et création si nécessaire
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0777, true); // Créer le répertoire avec des permissions appropriées
+        }
+    
+        $_SESSION['uploaded_images_parc'] = []; // Initialize an array to store the paths of uploaded images
+    
+        foreach ($_FILES['parc-plan']['tmp_name'] as $key => $tmpName) {
 
-        'option_offre' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
+            if (is_uploaded_file($tmpName)) {
+                $originalFileName = basename($_FILES['parc-plan']['name'][$key]);
+                $fileExtension = strtolower(pathinfo($originalFileName, PATHINFO_EXTENSION));
+    
+                // Nouveau nom du fichier : $identifiant + original file name
+                $newFileName = $identifiant . '_' . uniqid() . '.' . $fileExtension;
+                $targetFile = $uploadDir . $newFileName;
+    
+                // Attempt to move the uploaded file
+                if (move_uploaded_file($tmpName, $targetFile)) {
+                    // Store the uploaded image path in the session
+                    $_SESSION['uploaded_images_parc'][] = $targetFile;
+                } else {
+                    echo "<p>Erreur lors du téléchargement de l'image {$originalFileName}.</p>";
+                }
+            }
+        }
+    
+    }
 
-        'datePulie' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
 
-        'duree_Vis' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
-
-        'categorie' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
-
-        'cuisine' => [
-            'valide' => false,
-            'valeur' => []
-        ],
-
-        'repas' => [
-            'valide' => false,
-            'valeur' => []
-        ],
-
-        'duree_ac' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
-
-        'age_limite_ac' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
-
-        'prestations' => [
-            'valide' => false,
-            'valeur' => []
-        ],
-
-        'duree_sp' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
-
-        'age_limite_sp' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
-
-        'parc-plan' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
-
-        'duree_visite' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
-
-        'visite_guidee' => [
-            'valide' => false,
-            'valeur' => ''
-        ],
-
-        'langues_visite' => [
-            'valide' => false,
-            'valeur' => []
-        ]
-        
-    ];
+    header("Location: Creation_offre2.php");
+    exit();
+    
 }
 
 ?>
@@ -133,115 +111,110 @@ if (!$_SESSION['verifdata']){
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Création d'une offre</title>
-    <link rel="stylesheet" href="Creation_offre_style.css">
+    <link rel="stylesheet" href="styleGlobal.css">
     <link rel="icon" href="images/logo.png">
 </head>
 
- <?php
-    if (!isset($_SESSION['verifdata']))
-    {
-?> 
+<?php
+   require_once('./deconnexion_auto.php');
+?>
     
 <body>
 
-<header style="background-color: <?php echo COULEUR_SECONDAIRE; ?>">
-    <a href="accueil.php">
-        <img src="./images/logo.png" alt="PACT Logo">
+
+<header id="header_sans_recherche" class="fond_pro">
+    <a id="imgPact" href="liste_offres_M_V.php">
+        <img id="logoPact" src="./images/logo.png" alt="PACT Logo">
     </a>
-    <div class="recherche_boite">
-        <input type="text" placeholder="Rechercher une offre">
-        <button class="recherche_btn" style="background-color: <?php echo COULEUR_SECONDAIRE; ?>">
-            <img src="./images/loupe.png" alt="Search">
-        </button>
-    </div>
-    
-    <div class="login_btn">
-        <a href="page_connexion.php">
-            <p><img src="./images/compte.png" alt="User Icon">Se connecter</p>
-        </a>
-    </div>
+    <a href="liste_offres_M_V.php">
+        <img id="logoAccueil" src="./images/home.png" alt="Logo Accueil">
+    </a>
 </header>
 
-<main>
+<main id="creation_offre_main">
 
-      
     <div id="Creation_offre">
-        <h1 class="titre">Création d'une offre</h1>
+        
+        <div class="centre_offre_titre">
+            
+            <h1 class="titre">Création d'une offre</h1>
 
-        <div class="container">
-            <!-- Étapes identiques -->
-            <div class="etape">
-                <div class="circle active">1</div>
-                <div class="active-text">Titre et catégorie</div>
-                <div class="line1"></div>
+            <div class="container">
+                <!-- Étapes identiques -->
+                <div class="etape">
+                    <div class="circle active">1</div>
+                    <div class="active-text">Titre et catégorie</div>
+                    <div class="line1"></div>
+                </div>
+                <div class="etape">
+                    <div class="circle">2</div>
+                    <div class="text">Photos et description</div>
+                    <div class="line"></div>
+                </div>
+                <div class="etape">
+                    <div class="circle">3</div>
+                    <div class="text">Coordonnées</div>
+                    <div class="line"></div>
+                </div>
+                <div class="etape">
+                    <div class="circle">4</div>
+                    <div class="text">Horaires et prix</div>
+                    <div class="line"></div>
+                </div>
+                <div class="etape">
+                    <div class="circle">5</div>
+                    <div class="text">Confirmation</div>
+                </div>
             </div>
-            <div class="etape">
-                <div class="circle">2</div>
-                <div class="text">Photos et description</div>
-                <div class="line"></div>
-            </div>
-            <div class="etape">
-                <div class="circle">3</div>
-                <div class="text">Coordonnées</div>
-                <div class="line"></div>
-            </div>
-            <div class="etape">
-                <div class="circle">4</div>
-                <div class="text">Horaires et prix</div>
-                <div class="line"></div>
-            </div>
-            <div class="etape">
-                <div class="circle">5</div>
-                <div class="text">Confirmation</div>
-            </div>
-        </div>
 
+    </div>
 
+    
         <!-- Formulaire -->
-        <form method="POSt" action="Creation_offre2.php" enctype="multipart/form-data">
-
+        <form method="POST" action="" enctype="multipart/form-data">
+            
             <!-- Nom de l'offre -->
 
-
             <div class="nom-offre">
-                <h2 for="titre">Nom de l'offre :</h2>
-                <input type="text" id="nom_offre" name="titre" placeholder="Nom de l’offre *" value= <?php echo '"'.$_SESSION['tabInputsdata']['titre']['valeur'].'"'?> required>
+                <h2 for="titre" class="nom_offre">Nom de l'offre :</h2>
+                <input type="text" id="nom_offre" name="titre" placeholder="Nom de l’offre *" value= "<?php echo isset($_SESSION['titre']) ? htmlspecialchars($_SESSION['titre']) : ''; ?>"  required>
+
             </div>
 
                         
             <!-- Type d'offre -->
-            <div class="row">
-                <h2 for="type_offre">Type d'offre :</h2>
-                <select id="type_offre" name="type_offre" required>
-                    <option value="">Choisissez...</option>
-                    <?php
-                        if ($_SESSION['estPrive']){
-                    ?>
-                            <option value="type1">Standard</option>
-                    <?php
-                        }else{
-                    ?>
-                        <option value="type1">Gratuite</option>
-                    <?php
-                        }
-                    ?>
-                    <option value="type2">Premium</option>
-                </select>
+            <div class="marginbtm">
+                <div class="row">
+                    <h2 for="type_offre" class="nom_offre" >Type d'offre :</h2>
+                    <?php if ($_SESSION['estPrive']) { ?>
+                        <select id="type_offre" name="type_offre" required>
+                            <option value="" selected disabled hidden>Choisissez...</option>
+                            <option value="Standard">Standard</option>
+                            <option value="Premium">Premium</option>
+                        </select>
+                    <?php } else { ?>
+                        <p id="type_offre" class="typeoff">Gratuite</p>
+                    <?php } ?>
+
+                </div>
+               
             </div>
             
             <!-- Option pour l'offre -->
-            <h2>Option pour l'offre :</h2>
-            <div class="radio-group">
-                <input type="radio" id="en_relief" name="option_offre" value="en_relief">
-                <label for="en_relief">En relief</label>
 
-                <input type="radio" id="a_la_une" name="option_offre" value="a_la_une">
-                <label for="a_la_une">À la une</label>
+                <h2 class="nom_offre_option">Option pour l'offre :</h2>
+                
+                <div class="radio-group">
+                    <input type="radio" id="en_relief" name="option_offre" value="en relief">
+                    <label for="en_relief">En relief</label>
 
-                <input type="radio" id="aucune" name="option_offre" value="aucune" checked>
-                <label for="aucune">Aucune</label>
-            </div>
+                    <input type="radio" id="a_la_une" name="option_offre" value="a la une">
+                    <label for="a_la_une">À la une</label>
 
+                    <input type="radio" id="aucune" name="option_offre" value="aucune" checked>
+                    <label for="aucune">Aucune</label>
+                </div>
+           
             <!-- Semaine de lancement -->
             <div class="row-option" style="display: none;">
                 <label class="label-imp">Semaine de lancement de l'option :</label>
@@ -256,14 +229,14 @@ if (!$_SESSION['verifdata']){
 
             <!-- Catégorie -->
             <div class="row">
-                <h2>Catégorie :</h2>
+                <h2 class="nom_offre">Catégorie :</h2>
                 <select id="categorie" name="categorie" required>
-                    <option value="">Choisissez...</option>
-                    <option value="cat1">Restaurant</option>
-                    <option value="cat2">Activite</option>
-                    <option value="cat3">Spectacles</option>
-                    <option value="cat4">Parc d'attractions</option>
-                    <option value="cat5">Visite</option>
+                    <option value="" selected disabled hidden>Choisissez...</option>
+                    <option value="Restaurant">Restaurant</option>
+                    <option value="Activite">Activite</option>
+                    <option value="Spectacles">Spectacles</option>
+                    <option value="Parc d'attractions">Parc d'attractions</option>
+                    <option value="Visite">Visite</option>
                 </select>
             </div>
        
@@ -304,27 +277,28 @@ if (!$_SESSION['verifdata']){
                 </div>
 
                 <label class="label-res">Prestations :</label>
-                    <div class="row-res prestations-container">
-                        <!-- Button to add prestation fields -->
-                        <button class="add-attraction">
-                                <img src="./images/ajouter (phone).png" alt="Ajouter" class="add-icon">
-                                Ajouter une prestation
-                            </button>
+                <div class="row-res prestations-container">
+                    <!-- Checkbox to show/hide prestation form -->
+                    <input type="checkbox" id="add-prestation-checkbox" name="Prestations[]" value="prestation" class="custom-checkbox">
+                    <label for="add-prestation-checkbox">Ajouter une prestation</label>
+                </div>
 
-                        
-                        <div id="prestationsList">
-                            <?php
-                            
-                                if (isset($_POST['ajouter_prestation'])) {
-                                    echo '<div class="prestation-field">';
-                                    echo '<input type="text" name="prestations[]" placeholder="Prestation" class="custom-prestation">';
-                                    echo '</div>';
-                                }
-                            ?>
-                        </div>
-                        <!--!!!!!!!!!!!!!!!!!!!!!!!!! Ajouter une prestation A FAIRE !!!!!!!!!!!!!!!!!!!!!!!!!-->
+                <!-- Form to input prestation details (initially hidden) -->
+                <div id="prestation-form-container" class="form-group1" style="display: none;">
+                    <div class="nom-offre">
+                        <label for="prestation-name">Nom de la prestation :</label>
+                        <input type="text" id="prestation-name" name="prestation_name" >
                     </div>
+
+                    <label for="prestation-description">Description :</label>
+                    <textarea id="prestation-description" name="prestation_description" placeholder="Description *" ></textarea>
+
+                    <!-- <button type="submit" class="submit-prestation-btn">Créer la prestation</button> -->
+                </div>
+ 
+                
             </div>
+
 
             <!-- Détails spécifiques à Spectacles -->
             <div id="spectacle" style="display: none;">
@@ -348,23 +322,19 @@ if (!$_SESSION['verifdata']){
                         <label for="parc-plan" class="label-res">Plan du parc :</label>
                         <div class="row-res">
                             <div class="upload-container1">
-                                <label for="file-upload" class="upload-box">
-                                    <input id="file-upload" type="file" name="parc-plan" accept="image/*" onchange="displayFileName(this)">
-                                    <img class="centre-img-upload" src="./images/plus.png" alt="Upload" class="upload-icon">
-                                    <span class="upload-text">Cliquez pour ajouter une photo </span>
-                                    <br>
-                                    <span class="upload-text2">ou glissez et déposez-la ici</span>
-                                </label>
-                                
-                                <!-- Message de succès -->
-                                <div id="file-upload-message" style="display: none; margin-top: 10px; color: green;">
-                                    <span id="uploaded-file-name"></span>
-                                    <span id="upload-success-message"> a été téléchargé avec succès.</span>
-                                </div>
-                
+                                    <label for="file-upload" class="upload-box">
+                                        <input id="file-upload" type="file" name="parc-plan[]" accept="image/*" multiple onchange="displayUploadedImages(this)">
+                                        <img class="centre-img-upload" src="./images/plus.png" alt="Upload" class="upload-icon">
+                                        <span class="upload-text">Cliquez pour ajouter des photos</span>
+                                        <br>
+                                        <span class="upload-text2">ou glissez et déposez-les ici</span>
+                                    </label>
+
+                                    <!-- Display Uploaded Images -->
+                                    <div id="uploaded-images-container" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;"></div>
                             </div>
+
                         </div>
-                            
                     </div>
                 
 
@@ -372,20 +342,37 @@ if (!$_SESSION['verifdata']){
                     <div class="section">
                             <label class="label-res">Attractions :</label>
                             <div class="row-res">
-                                <button class="add-attraction">
+                                <!-- <button class="add-attraction">
                                     <img src="./images/ajouter (phone).png" alt="Ajouter" class="add-icon">
                                     Ajouter une attraction
-                                </button>    
-                                <!--!!!!!!!!!!!!!!!!!!!!!!!!! Ajouter une attraction A FAIRE !!!!!!!!!!!!!!!!!!!!!!!!!-->
+                                </button>     -->
+
+                                <!-- Checkbox to toggle the attraction form -->
+                                <input type="checkbox" id="add-attractions-checkbox" name="Attractions[]" value="Attraction" class="custom-checkbox">
+                                <label for="add-attractions-checkbox">Ajouter une attraction</label>
                             </div>
-                            
-                    </div>    
+
+                            <!-- Form to input attraction details (initially hidden) -->
+                            <div id="attraction-form-container" class="form-group" style="display: none;">
+
+                            <label class="label-res">Nombre d'attraction :</label>
+                            <div class="row-res">
+                                <input type="number" name="nb_attraction" value="0" class="custom-number">
+                            </div>
+
+                            <div class="nom-offre">
+                                    <label for="attraction-nom">Nom de l'attraction :</label>
+                                    <input type="text" id="attraction-nom" name="attraction_nom" >
+                            </div>
+                        </div>
+                    </div>
+    
             </div>
 
             <!-- Détails spécifiques à Visite -->
             <div id="visite-details" style="display: none;">
 
-                <div class="margin-vis">
+                <div>
                         <!-- Durée de la visite -->
                     <label class="label-res">Durée de la visite :</label>
                     <div class="row-res">
@@ -414,142 +401,53 @@ if (!$_SESSION['verifdata']){
                 </div>
 
                 <!-- Submit Button -->
-                <input class="page-suiv" type="submit" value="Page suivante">
+                
+                <input id="msg" class="page-suiv" type="submit" value="Page suivante">
+                <script>
+                    
+                    document.getElementById("msg").addEventListener("click", function(e){
+                            preventDecoJS=true;
+                    });
+
+                </script>
+               
         
         </form>
     </div>
-</main> 
 
-<footer style="background-color: <?php echo COULEUR_SECONDAIRE; ?>">
+    </main>
+
+
+<footer class="fond_pro">
     <div class="footer_container">
-        <div class="footer_logo">
-            <img src="./images/logo.png" alt="PACT Logo" class="footer-logo">
-        </div>
-        
-        <div class="contact_info">
-            <h3>Nous contacter</h3>
-            <p>Rue Edouard Branly, 22300<br>Lannion</p>
-            <p>02 96 48 36 57</p>
-            <a href="mailto:tripenarvor@outlook.fr">tripenarvor@outlook.fr</a>
-        </div>
+            <div class="footer_logo">
+                <img src="./images/logo.png" alt="PACT Logo" class="footer-logo">
+            </div>
+            
+            <div class="contact_info">
+                <h3>Nous contacter</h3>
+                <p>Rue Edouard Branly, 22300<br>Lannion</p>
+                <p>02 96 48 36 57</p>
+                <a href="mailto:tripenarvor@outlook.fr">tripenarvor@outlook.fr</a>
+            </div>
 
-        <div class="footer_right">
-            <h3>Informations légales</h3>
-            <ul>
-                <li><a href="#">Mentions légales</a></li>
-                <li><a href="#">Conditions générales de ventes</a></li>
-                <li><a href="#">Données personnelles</a></li>
-                <li><a href="#">Gestions des cookies</a></li>
-            </ul>
-        </div>
+            <div class="footer_right">
+                <h3>Informations légales</h3>
+                <ul>
+                    <li><a href="#">Mentions légales</a></li>
+                    <li><a href="#">Conditions générales de ventes</a></li>
+                    <li><a href="#">Données personnelles</a></li>
+                    <li><a href="#">Gestions des cookies</a></li>
+                </ul>
+            </div>
     </div>
 </footer>
 
 <script src="Creation_offre_js.js"></script>
 
 </body>
-<?php
-    }
-    else { // Vérification des données entrées
-        $_SESSION['verifdata'] = true; // La vérification se passe
 
-        require_once('db_connection.php');
-        global $dbh;
-
-        $tabInputs = [
-
-            'titre' => [
-                'valide' => false,
-                'valeur' => $_POST['titre']
-            ],
-
-            'type_offre' => [
-                'valide' => false,
-                'valeur' => $_POST['type_offre']
-            ],
-
-            'datePulie' => [
-            'valide' => false,
-            'valeur' => ''
-            ],
-
-            'duree_Vis' => [
-                'valide' => false,
-                'valeur' => ''
-            ],
-
-            'categorie' => [
-                'valide' => false,
-                'valeur' => $_POST['categorie']
-            ],
-
-            'cuisine' => [
-                'valide' => false,
-                'valeur' => []
-            ],
-
-            'repas' => [
-                'valide' => false,
-                'valeur' => []
-            ],
-
-            'duree_ac' => [
-                'valide' => false,
-                'valeur' => ''
-            ],
-
-            'age_limite_ac' => [
-                'valide' => false,
-                'valeur' => ''
-            ],
-
-            'prestations' => [
-                'valide' => false,
-                'valeur' => []
-            ],
-
-            'duree_sp' => [
-                'valide' => false,
-                'valeur' => ''
-            ],
-
-            'age_limite_sp' => [
-                'valide' => false,
-                'valeur' => ''
-            ],
-
-            'parc-plan' => [
-                'valide' => false,
-                'valeur' => ''
-            ],
-
-            'duree_visite' => [
-                'valide' => false,
-                'valeur' => ''
-            ],
-
-            'visite_guidee' => [
-                'valide' => false,
-                'valeur' => ''
-            ],
-
-            'langues_visite' => [
-                'valide' => false,
-                'valeur' => []
-            ]
-
-        ];
-    
-        // On vérifie les données entrées   
-        if (isset($_POST['titre']) && !empty($_POST['titre'])){
-            $tabInputs['titre']['valide'] = true;
-        }
-
-    header("Location: Creation_offre2.php");
-    exit();
-    }
-
-    
-
-?>
 </html>
+
+
+

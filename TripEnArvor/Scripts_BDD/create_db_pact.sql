@@ -23,7 +23,8 @@ CREATE TABLE _compte (
   tel_C VARCHAR(15) UNIQUE CHECK (tel_C ~ '^\+?(\d{1,3})?[-.\s]?(\(?\d{1,4}\)?)?[-.\s]?\d{1,4}[-.\s]?\d{1,4}[-.\s]?\d{1,9}$'),
   email_C VARCHAR(51) UNIQUE CHECK (email_C ~ '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}_?$'),
   identifiant_adr VARCHAR(20) REFERENCES _adresse(identifiant_adr),
-  cptMembre BOOLEAN NOT NULL
+  cptMembre BOOLEAN NOT NULL,
+  cleAPI VARCHAR(50) UNIQUE
 );
 
 -- Table Compte Membre 
@@ -31,7 +32,6 @@ CREATE TABLE _compteMembre (
   identifiant_M VARCHAR(20) PRIMARY KEY REFERENCES _compte(code_C),
   pseudo VARCHAR(50) NOT NULL
 );
-
 
 -- Table Compte Professionnel {Abstract}
 CREATE TABLE _comptePro (
@@ -43,9 +43,9 @@ CREATE TABLE _comptePro (
 CREATE TABLE _proPrive (
   code_CPPR VARCHAR(20) REFERENCES _comptePro(code_CP),
   SIREN NUMERIC(9) PRIMARY KEY CHECK (SIREN::TEXT ~ '^\d{9}$'),
-  IBAN VARCHAR(34) UNIQUE CHECK(IBAN::TEXT ~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{1,30}$'),
-  BIC VARCHAR(11) CHECK(BIC::TEXT ~ '^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$'),
-  mandatSEPA BOOLEAN
+  IBAN VARCHAR(34) UNIQUE CHECK((IBAN IS NULL) OR (IBAN::TEXT ~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{1,30}$')),
+  BIC VARCHAR(11) CHECK((BIC IS NULL) OR (BIC::TEXT ~ '^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$')),
+  mandatSEPA BOOLEAN DEFAULT FALSE
   );
 
 -- Table Compte professionnel public
@@ -76,16 +76,20 @@ CREATE TABLE _offre (
   alaUne BOOLEAN NOT NULL DEFAULT false,     
   enRelief BOOLEAN NOT NULL DEFAULT false,
   enligne BOOLEAN NOT NULL DEFAULT true,
-  datePubli DATE NOT NULL,
+  nbJourEnLigne INTEGER NOT NULL DEFAULT 0,
+  dateEnLigne DATE DEFAULT NULL,
+  dateHorsLigne DATE DEFAULT NULL,
+  datePubli DATE NOT NULL DEFAULT CURRENT_DATE,
   dateModif DATE,                             
   nbBlackList INTEGER NOT NULL DEFAULT 0,
   identifiant_adr VARCHAR(20) REFERENCES _adresse(identifiant_adr),
   code_CP VARCHAR(20) NOT NULL REFERENCES _comptePro(code_CP),
   typeOffre VARCHAR(15) REFERENCES _type(typeOffre),
-  aUneImage_O BOOLEAN NOT NULL DEFAULT false,
   -- CHECK ((typeOffre="Premium" AND nbBlackList >= 0 AND nbBlackList <= 3) OR (typeOffre!="Premium" AND nbBlackList = 0)),
   CONSTRAINT _offre_alaune_relief CHECK ((alaUne AND NOT enRelief) OR (NOT alaUne AND enRelief) OR (NOT alaUne AND NOT enRelief)),
-  CONSTRAINT _offre_date CHECK ((dateModif IS NULL) OR (dateModif >= datePubli))
+  CONSTRAINT _offre_date CHECK ((dateModif IS NULL) OR (dateModif >= datePubli)),
+  CONSTRAINT _offre_dateLigne CHECK ((datePubli >= dateEnLigne) OR (dateEnligne <= dateModif)),
+  CONSTRAINT _offre_dateHorsLigne CHECK ((datePubli >= dateHorsLigne) OR (dateHorsLigne <= dateModif))
 );
 
 -- Table PMR (personne à mobiliter réduite)
@@ -112,7 +116,8 @@ CREATE TABLE _InfoOption (
   semaineLancement_Opt DATE NOT NULL DEFAULT (DATE_TRUNC('week', CURRENT_DATE) + INTERVAL '1 week'),
   duree_Opt INTEGER NOT NULL CHECK (duree_Opt >= 1 AND duree_Opt <= 4),
   identifiant_Opt smallint REFERENCES _option(identifiant_Opt),
-  identifiant_O VARCHAR(20) PRIMARY KEY REFERENCES _offre(identifiant_O)
+  identifiant_O VARCHAR(20) REFERENCES _offre(identifiant_O),
+  CONSTRAINT pk_infooption PRIMARY KEY (identifiant_O, semaineLancement_Opt)
 );
 
 -- Table Type de repas
@@ -266,7 +271,6 @@ CREATE TABLE _decritAct (
   CONSTRAINT pk_decritAct PRIMARY KEY (identifiant_OA,tagActivite)
 );
 
-
 -- Table Tag de Visite
 CREATE TABLE _tagVisite (
   tagVisite VARCHAR(20) PRIMARY KEY
@@ -299,8 +303,8 @@ CREATE TABLE _horaire(
   ouvertureSoir TIME,
   fermetureMatin TIME,
   fermetureSoir TIME,
-  CONSTRAINT _horaire_soir CHECK (fermetureSoir > ouvertureSoir),
-  CONSTRAINT _horaire_matin CHECK (fermetureMatin > ouvertureMatin),
+  CONSTRAINT _horaire_soir CHECK (fermetureSoir >= ouvertureSoir),
+  CONSTRAINT _horaire_matin CHECK (fermetureMatin >= ouvertureMatin),
   CONSTRAINT _hoaire_valeurJour CHECK (jour IN ('Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'))
 );
 
@@ -316,13 +320,16 @@ CREATE TABLE _avis(
   identifiant_A VARCHAR(20) PRIMARY KEY, 
   auteur VARCHAR(50) NOT NULL REFERENCES _compteMembre(identifiant_M),
   commentaire VARCHAR(500) NOT NULL, 
-  dateRedaction DATE NOT NULL, 
+  dateRedaction DATE NOT NULL DEFAULT CURRENT_DATE, 
   dateVisite DATE NOT NULL,
   typeVisite VARCHAR(20) NOT NULL CHECK (typeVisite IN ('Solo', 'Famille', 'Affaires', 'Couple', 'Amis')),
   titre_A VARCHAR(50) NOT NULL,
   aUneImage_A BOOLEAN NOT NULL DEFAULT false,
   identifiant_O VARCHAR(20) REFERENCES _offre(identifiant_O),
-  CONSTRAINT avis_date CHECK (dateRedaction >= dateVisite)
+  estLu BOOLEAN NOT NULL DEFAULT false,
+  nbSignalement INTEGER NOT NULL DEFAULT 0,
+  CONSTRAINT avis_date CHECK (dateRedaction >= dateVisite),
+  CONSTRAINT ak_avis UNIQUE (auteur, identifiant_O)
 );
 
 -- Table est liée (table de l'association _avis et _image)
@@ -332,22 +339,67 @@ CREATE TABLE _estliee (
   CONSTRAINT pk_estliee PRIMARY KEY (identifiant_A,urlImg)
 );
 
--- Table ReponseAvis
+ -- Table ReponseAvis (table association)
+CREATE TABLE _reponseAvis (
+  commentaire_R VARCHAR(500) NOT NULL,
+  dateRedaction DATE NOT NULL DEFAULT CURRENT_DATE,
+  code_CP VARCHAR(20) REFERENCES _comptePro(code_CP),
+  identifiant_A VARCHAR(20) REFERENCES _avis(identifiant_A),
+  CONSTRAINT pk_reponseavis PRIMARY KEY (code_CP, identifiant_A)
+);
 
--- Table Facturation
+-- Table MettrePouce (table association)
+CREATE TABLE _mettrePouce (
+  estPositif BOOLEAN,
+  identifiant_M VARCHAR(50) REFERENCES _compteMembre(identifiant_M),
+  identifiant_A VARCHAR(20) REFERENCES _avis(identifiant_A),
+  CONSTRAINT pk_mettrePouce PRIMARY KEY (identifiant_M, identifiant_A)
+);
+
+-- Table Facturation (table association)
 CREATE TABLE _facturation(
-  identifiant_Fact VARCHAR(20) PRIMARY KEY CHECK (identifiant_Fact ~ '^FACT-\d{4}-\d{5}$'),
+  identifiant_Fact VARCHAR(20) PRIMARY KEY CHECK (identifiant_Fact ~ '^FACT-\d{4}-\d+$'),
   identifiant_O VARCHAR(20) REFERENCES _offre(identifiant_O),
   code_CP VARCHAR(20) REFERENCES _comptePro(code_CP),
-  montant float NOT NULL, -- DEFAULT calcule_montant(),
-  dateFacture DATE NOT NULL DEFAULT (DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month')
+  montant float NOT NULL DEFAULT 0.00,
+  nbJourEnLigne INTEGER NOT NULL DEFAULT 0,
+  dateFacture DATE NOT NULL DEFAULT (DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month'),
+  CONSTRAINT ak_facturation UNIQUE (identifiant_O, dateFacture)
+);
+
+-- Table Signale (table de l'association _avis et _compte)
+CREATE TABLE _signale(
+  code_C VARCHAR(20) REFERENCES _compte(code_C),
+  identifiant_A VARCHAR(20) REFERENCES _avis(identifiant_A),
+  CONSTRAINT pk_signale PRIMARY KEY (code_C, identifiant_A)
+);
+
+-- Table Utilisateur Tchatator
+CREATE TABLE _TchatatorUtilisateur (
+    cleAPI VARCHAR(50) PRIMARY KEY REFERENCES _compte(cleAPI),
+    typeUtilisateur VARCHAR(20) NOT NULL CHECK (typeUtilisateur IN ('client','professionnel','administrateur')),
+    statut VARCHAR(20) NOT NULL DEFAULT 'actif' CHECK (statut IN ('actif', 'banni', 'bloqué'))
+);
+
+-- Table Message Tchatator
+CREATE TABLE _TchatatorMessage (
+    identifiant_msg VARCHAR(20) PRIMARY KEY,
+    message VARCHAR(1000) NOT NULL,
+    expediteur VARCHAR(50) NOT NULL REFERENCES _TchatatorUtilisateur(cleAPI) ,
+    destinataire VARCHAR(50) NOT NULL REFERENCES _TchatatorUtilisateur(cleAPI),
+    date_envoi TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    date_modification TIMESTAMP,
+    estSupprime BOOLEAN NOT NULL DEFAULT false,
+    estLu BOOLEAN NOT NULL DEFAULT false,
+    CONSTRAINT ck_destinaire_expediteur CHECK (expediteur <> destinataire),
+    CONSTRAINT tchatator_date CHECK (date_modification >= date_envoi)
 );
 
 /* --------------- CREATION DES VIEWS --------------- */
 
 -- Vue Offre de restaurant
 CREATE OR REPLACE VIEW offreRestaurant as
-  SELECT oRest.identifiant_OR, off.denominationPro_O, off.titre, off.resume, off.description, off.coordTel_O, off.email_O, off.siteWeb, off.note, off.nombreAvis, off.tarifsMin, off.alaUne, off.enRelief, off.aUneImage_O, oRest.aUnMenu, off.enligne, off.datePubli, off.dateModif, off.nbBlackList, off.code_CP, off.typeOffre, oRest.gammePrix, adr.ville, adr.codePostal, adr.numRue, adr.nomRue, adr.complementAdr--, opt.libelle_Opt, opt.semaineLancement_Opt, opt.duree_Opt
+  SELECT oRest.identifiant_OR, off.denominationPro_O, off.titre, off.resume, off.description, off.coordTel_O, off.email_O, off.siteWeb, off.note, off.nombreAvis, off.tarifsMin, off.alaUne, off.enRelief, oRest.aUnMenu, off.enligne, off.datePubli, off.dateModif, off.nbBlackList, off.code_CP, off.typeOffre, oRest.gammePrix, adr.ville, adr.codePostal, adr.numRue, adr.nomRue, adr.complementAdr
   FROM _offre off
   INNER JOIN _offreRestaurant oRest ON off.identifiant_O = oRest.identifiant_OR
   NATURAL JOIN _adresse adr
@@ -355,7 +407,7 @@ CREATE OR REPLACE VIEW offreRestaurant as
 
 -- Vue Offre de viste
 CREATE OR REPLACE VIEW offreVisite as
-  SELECT oVis.identifiant_OV, off.denominationPro_O, off.titre, off.resume, off.description, off.coordTel_O, off.email_O, off.siteWeb, off.note, off.nombreAvis, off.tarifsMin, off.alaUne, off.enRelief, off.aUneImage_O, off.enligne, off.datePubli, off.dateModif, off.nbBlackList, off.code_CP, off.typeOffre, oVis.duree_Vis, oVis.guidee, adr.ville, adr.codePostal, adr.numRue, adr.nomRue, adr.complementAdr
+  SELECT oVis.identifiant_OV, off.denominationPro_O, off.titre, off.resume, off.description, off.coordTel_O, off.email_O, off.siteWeb, off.note, off.nombreAvis, off.tarifsMin, off.alaUne, off.enRelief, off.enligne, off.datePubli, off.dateModif, off.nbBlackList, off.code_CP, off.typeOffre, oVis.duree_Vis, oVis.guidee, adr.ville, adr.codePostal, adr.numRue, adr.nomRue, adr.complementAdr
   FROM _offre off
   INNER JOIN _offreVisite oVis ON off.identifiant_O = oVis.identifiant_OV
   NATURAL JOIN _adresse adr
@@ -363,7 +415,7 @@ CREATE OR REPLACE VIEW offreVisite as
 
 -- Vue Offre de Parc
 CREATE OR REPLACE VIEW offreParc as
-  SELECT oParc.identifiant_OP, off.denominationPro_O, off.titre, off.resume, off.description, off.coordTel_O, off.email_O, off.siteWeb, off.note, off.nombreAvis, off.tarifsMin, off.alaUne, off.enRelief, off.aUneImage_O, oParc.aUnPlan, off.enligne, off.datePubli, off.dateModif, off.nbBlackList, off.code_CP, off.typeOffre, oParc.nbAttraction, adr.ville, adr.codePostal, adr.numRue, adr.nomRue, adr.complementAdr
+  SELECT oParc.identifiant_OP, off.denominationPro_O, off.titre, off.resume, off.description, off.coordTel_O, off.email_O, off.siteWeb, off.note, off.nombreAvis, off.tarifsMin, off.alaUne, off.enRelief, oParc.aUnPlan, off.enligne, off.datePubli, off.dateModif, off.nbBlackList, off.code_CP, off.typeOffre, oParc.nbAttraction, adr.ville, adr.codePostal, adr.numRue, adr.nomRue, adr.complementAdr
   FROM _offre off
   INNER JOIN _offreParc oParc ON off.identifiant_O = oParc.identifiant_OP
   NATURAL JOIN _adresse adr
@@ -371,7 +423,7 @@ CREATE OR REPLACE VIEW offreParc as
 
 -- Vue Offre de Spectacle
 CREATE OR REPLACE VIEW offreSpectacle as
-  SELECT oSpec.identifiant_OS, off.denominationPro_O, off.titre, off.resume, off.description, off.coordTel_O, off.email_O, off.siteWeb, off.note, off.nombreAvis, off.tarifsMin, off.alaUne, off.enRelief, off.aUneImage_O, off.enligne, off.datePubli, off.dateModif, off.nbBlackList, off.code_CP, off.typeOffre, oSpec.duree_S, oSpec.capaciteAccueil, adr.ville, adr.codePostal, adr.numRue, adr.nomRue, adr.complementAdr
+  SELECT oSpec.identifiant_OS, off.denominationPro_O, off.titre, off.resume, off.description, off.coordTel_O, off.email_O, off.siteWeb, off.note, off.nombreAvis, off.tarifsMin, off.alaUne, off.enRelief, off.enligne, off.datePubli, off.dateModif, off.nbBlackList, off.code_CP, off.typeOffre, oSpec.duree_S, oSpec.capaciteAccueil, adr.ville, adr.codePostal, adr.numRue, adr.nomRue, adr.complementAdr
   FROM _offre off
   INNER JOIN _offreSpectacle oSpec ON off.identifiant_O = oSpec.identifiant_OS
   NATURAL JOIN _adresse adr
@@ -379,7 +431,7 @@ CREATE OR REPLACE VIEW offreSpectacle as
 
 -- Vue Offre de Activité
 CREATE OR REPLACE VIEW offreActivite as
-  SELECT oAct.identifiant_OA, off.denominationPro_O, off.titre, off.resume, off.description, off.coordTel_O, off.email_O, off.siteWeb, off.note, off.nombreAvis, off.tarifsMin, off.alaUne, off.enRelief, off.aUneImage_O, off.enligne, off.datePubli, off.dateModif, off.nbBlackList, off.code_CP, off.typeOffre, oAct.duree_Act, oAct.ageRequis_Act, adr.ville, adr.codePostal, adr.numRue, adr.nomRue, adr.complementAdr
+  SELECT oAct.identifiant_OA, off.denominationPro_O, off.titre, off.resume, off.description, off.coordTel_O, off.email_O, off.siteWeb, off.note, off.nombreAvis, off.tarifsMin, off.alaUne, off.enRelief, off.enligne, off.datePubli, off.dateModif, off.nbBlackList, off.code_CP, off.typeOffre, oAct.duree_Act, oAct.ageRequis_Act, adr.ville, adr.codePostal, adr.numRue, adr.nomRue, adr.complementAdr
   FROM _offre off
   INNER JOIN _offreActivite oAct ON off.identifiant_O = oAct.identifiant_OA
   NATURAL JOIN _adresse adr
@@ -429,41 +481,22 @@ CREATE OR REPLACE VIEW inclus as
   INNER JOIN _prestation presta ON inc.identifiant_Presta = presta.identifiant_Presta
 ;
 
-/* --------------- CREATION DES FONCTIONS --------------- */
-CREATE OR REPLACE FUNCTION calcule_montant(idOffre VARCHAR(20)) RETURNS FLOAT AS $$
-DECLARE
-  total           FLOAT       = 0.0;
-  prix_Premium    FLOAT       = (SELECT _type.prix_Type FROM _type WHERE typeOffre = "Premium");
-  prix_Standard   FLOAT       = (SELECT _type.prix_Type FROM _type WHERE typeOffre = "Standard");
-  prix_enRelief   FLOAT       = (SELECT _option.prix_Opt FROM _option WHERE identifiant_Opt = 1);
-  prix_alaUne     FLOAT       = (SELECT _option.prix_Opt FROM _option WHERE identifiant_Opt = 2);
-  offre_enLigne   BOOLEAN     = (SELECT _offre.enLigne FROM _offre WHERE identifiant_O = idOffre);
-  offre_type      VARCHAR(15) = (SELECT _offre.typeOffre FROM _offre WHERE identifiant_O = idOffre);
-  offre_Relief    BOOLEAN     = (SELECT _offre.enRelief FROM _offre WHERE identifiant_O = idOffre);
-  offre_Une       BOOLEAN     = (SELECT _offre.alaUne FROM _offre WHERE identifiant_O = idOffre);
-  option_semaine  DATE        = (SELECT _infoOption.semaineLancement_Opt FROM _infoOption WHERE identifiant_O = idOffre);
-  option_duree    INTEGER     = (SELECT _infoOption.duree_Opt FROM _infoOption WHERE identifiant_O = idOffre);
-BEGIN
+-- Vue _avis
+CREATE OR REPLACE VIEW avis as
+  SELECT auteur, commentaire, dateVisite, typeVisite, titre_A, identifiant_O, aUneImage_A, estLu FROM _avis
+;
 
-  IF offre_enLigne = true THEN
-    IF offre_type = "Premium" THEN
-      total := total + prix_Premium;
-    ELSIF offre_type = "Standard" THEN
-      total := total + prix_Standard;
-    END IF;
-  END IF;
-  
-  IF offre_Relief = true THEN
-    IF option_semaine < DATE_TRUNC('week', CURRENT_DATE) THEN
-      total := total + option_duree * prix_enRelief;
-    END IF;
-    
-  ELSIF offre_Une = true THEN
-    IF option_semaine < DATE_TRUNC('week', CURRENT_DATE) THEN
-      total := total + option_duree * prix_alaUne;
-    END IF;
-  
-  END IF;
-  RETURN total;
-END;
-$$ language 'plpgsql';
+-- Vue _reponseAvis
+CREATE OR REPLACE VIEW reponseAvis as
+  SELECT commentaire_R, code_CP, identifiant_A FROM _reponseAvis
+;
+
+-- Vue _mettrePouce (table association)
+CREATE OR REPLACE VIEW mettrePouce as
+  SELECT * FROM _mettrePouce 
+;
+
+-- Vue _facturation (table association)
+CREATE OR REPLACE VIEW facturation as
+  SELECT fact.identifiant_Fact, fact.identifiant_O FROM _facturation fact
+;

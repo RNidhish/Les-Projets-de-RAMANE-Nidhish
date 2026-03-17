@@ -1,4 +1,5 @@
 <?php
+    date_default_timezone_set("Europe/Paris");
     session_start(); // Reprend la session
     if (!isset($_SESSION['identifiant'])){
         $_SESSION['identifiant']='';  
@@ -60,7 +61,94 @@
         $identifiant = 'identifiant_op';
     }
 
+    // fonction qui dit si il y a une difference d'une heure entre heure1 et heure2 (heure1 doit etre plus grande que heure2)
+    function ferme_bientot($heure1, $heure2){
+        // explode les heures en un tableau heures, minutes, secondes
+        $tab=explode(":", $heure1); 
+        $tab2=explode(":", $heure2);
+
+        // recuperation des heures
+        $h=$tab[0];
+        $h2=$tab2[0];
+
+        $ht=$h-$h2;
+
+        if($ht == 1){
+            return true;
+        }
+
+        return false;
+    }
+
+    function etat_ouverture($id){
+        global $dbh;
+        // fonction qui dit si l'offre est ouverte, fermée ou bientôt fermée
+        $date = getdate();
+        $aujourdhui = $date['wday'];
+
+        switch ($aujourdhui) {
+            case 0:
+                $aujourdhui = 'Dimanche';
+                break;
+            case 1:
+                $aujourdhui = 'Lundi';
+                break;
+            case 2:
+                $aujourdhui = 'Mardi';
+                break;
+            case 3:
+                $aujourdhui = 'Mercredi';
+                break;
+            case 4:
+                $aujourdhui = 'Jeudi';
+                break;
+            
+            case 5:
+                $aujourdhui = 'Vendredi';
+                break;
+            case 6:
+                $aujourdhui = 'Samedi';
+                break;
+            
+            default:
+                break;
+        }
+        // recuperation de la ligne correspondant au jour d'aujourd'hui et a l'id de l'offre
+        $stmt = $dbh->prepare("SELECT * FROM pact._assigner natural join pact._horaire where jour = '$aujourdhui' AND identifiant_o = '$id'");
+        $stmt->execute();
+        $resultHoraire = $stmt->fetchAll();
+        if(empty($resultHoraire)){
+            return 'Fermé';
+        }
+
+        foreach($resultHoraire as $key => $value){
+            if (ferme_bientot($value['fermeturematin'], date("H:i:a")) || ferme_bientot($value['fermeturesoir'], date("H:i:a"))){
+                return "Ferme bientôt";
+            }
+            elseif ($value['fermeturematin'] < date("H:i:a") && date("H:i:a") <= $value['ouverturesoir']){
+                return "Fermé";
+            }
+            elseif ($value['fermeturesoir'] < date("H:i:a") && date("H:i:a") <= $value['ouverturematin']){
+                return "Fermé";
+            }
+            elseif ($value['ouverturematin'] <= date("H:i:a") && date("H:i:a") < $value['fermeturematin']) {    
+                return "Ouvert";
+            }
+            elseif ($value['ouverturesoir'] <= date("H:i:a") && date("H:i:a") < $value['fermeturesoir']) {
+                return "Ouvert";
+            }
+        }
+
+    }
 ?>
+
+<!-- Empêche la déconnexion -->
+<?php
+    $preventDecoPHP=false;
+?>
+<script>
+    var preventDecoJS=false;
+</script>
 
 <!--Structure HTML, à changer toutes les valeurs en PHP quand BDD disponible (voir PDO de Noa)-->
 <!DOCTYPE html>
@@ -110,7 +198,7 @@
             ?>
                 <div id="login_btn">
                     <a href="page_connexion.php">
-                        <p><img src="./images/compte.png" alt="User Icon">Se connecter</p>
+                        <p><img src="./images/compte.png" alt="User Icon"><span>Se connecter</span></p>
                     </a>
                 </div>
             <?php
@@ -148,8 +236,57 @@
                             <p><?php echo $result['denominationpro_o']; ?></p>
                         </div>
                         <div class="ensemble">
-                            <img src="images/clockvert.png" alt="clockvert" class="logo">
-                            <p id="etat">Ouvert</p>
+                        <?php
+                            $etat = etat_ouverture($id);
+                        ?>
+                            <!-- Article contenant l'état de l'offre et le bouton d'accès au détails de l'offre -->
+                            <article class = "bouton_etat" <?php if ($etat == 'Fermé'){ echo 'id = "etat_ferme"'; } elseif ($etat == 'Ouvert'){ echo 'id = "etat_ouvert"'; } elseif ($etat == 'Ferme bientôt'){ echo 'id = "etat_bientot_f"'; }?>>
+                                <!-- Changement d'état (fermé, ouvert ou ferme bientot) de l'offre -->
+                                <?php
+                                switch ($etat) {
+                                    case "Fermé":
+                                        ?>
+                                        <img src="./images/clockrouge.png" alt="Icone Etat" width='38'>
+                                        <h4 id = "etat_offre"><?php echo $etat?></h4>
+                                        <style>
+                                            /* changement de la couleur de l'etat */
+                                            #etat_ferme{
+                                                color: #DB7979;
+                                            }
+                                            /* fin changement de la couleur de l'etat */
+                                        </style>
+                                        <?php
+                                        break;
+                                    case "Ouvert":
+                                        ?>
+                                        <img src="./images/clockvert.png" alt="Icone Etat" width='38'>
+                                        <h4 id = "etat_offre"><?php echo $etat?></h4>
+                                        <style>
+                                            /* changement de la couleur de l'etat */
+                                            #etat_ouvert{
+                                                color: #049B7F;
+                                            }
+                                            /* fin changement de la couleur de l'etat */
+                                        </style>
+                                        <?php
+                                        break;
+                                    case "Ferme bientôt":
+                                        ?>
+                                        <style>
+                                            /* changement de la couleur de l'etat */
+                                            #etat_bientot_f{
+                                                color: orange;
+                                            }
+                                            /* fin changement de la couleur de l'etat */
+                                        </style>
+                                        <img src="./images/clockorange.png" alt="Icone Etat" width='38'>
+                                        <h4 id = "etat_offre"><?php echo $etat?></h4>
+                                        <?php
+                                        break;
+                                    default:
+                                        break;
+                                }
+                            ?>
                         </div>
                         <div>
                             <?php
@@ -166,7 +303,7 @@
                         </div>
                     </div>
                     <div class="ensemble">
-                        <img src="images/etoile.png" alt="etoile" class="logo">
+                        <img src="images/etoile.png" alt="etoile" class="logo" hidden>
                         <?php
                             $stmt = $dbh->prepare("SELECT note,nombreavis FROM pact.$vue WHERE $vue.$identifiant = '$id'");
                             $stmt->execute();
@@ -176,12 +313,12 @@
                                 $stmt2->execute();
                                 $result2 = $stmt2->fetch();
                         ?>
-                                <p><?php echo $result['note'] . " (" . $result['nombreavis'] . " avis) | <u>" . $result2['gammeprix'] . "</u></p>"; ?></p>
+                                <p hidden><?php echo $result['note'] . " (" . $result['nombreavis'] . " avis) | <u>" . $result2['gammeprix'] . "</u></p>"; ?></p>
                         <?php
                             }
                             else{
                         ?>
-                                <p><?php echo $result['note'] . " (" . $result['nombreavis'] . " avis)"?></p>
+                                <p hidden><?php echo $result['note'] . " (" . $result['nombreavis'] . " avis)"?></p>
                         <?php
                             }
                         ?>
@@ -227,23 +364,40 @@
                     </div>
                 </article>
                 <article id="images-apercu">
+                    <?php
+                    $requete = $dbh->prepare("SELECT urlimg FROM pact._illustre WHERE identifiant_o = '$id'");
+                    $requete->execute();
+                    $tabImages = $requete->fetchAll();
+                    ?>
                     <div class="slide-container"> <!--Diaporama images d'aperçu-->
+                        <?php
+                        foreach ($tabImages as $key => $tabURL) {
+                        ?>
                         <div class="custom-slider fade">
-                            <img class="slide-img" src="images/image-offre-1.png" alt="image1">
+                            <img class="slide-img" src="<?php echo $tabURL['urlimg'] ?>" alt="image">
                         </div>
-                        <div class="custom-slider fade">
-                            <img class="slide-img" src="images/image-offre-2.png" alt="image2">
-                        </div>
-                        <div class="custom-slider fade">
-                            <img class="slide-img" src="images/benoit.jpg" alt="image3">
-                        </div>
+                        <?php
+                        }
+                        if (empty($tabImages)) {
+                        ?>
+                        <h3 id="noImage">Aucune image d'illustration</h3>
+                        <?php
+                        } else {
+                        ?>
                         <a class="prev" onclick="plusSlides(-1)"><</a>
                         <a class="next" onclick="plusSlides(1)">></a>
+                        <?php
+                        }
+                        ?>
                         <br>
                         <div class="slide-dot">
-                            <span class="dot" onclick="currentSlide(1)"></span>
-                            <span class="dot" onclick="currentSlide(2)"></span>
-                            <span class="dot" onclick="currentSlide(3)"></span>
+                            <?php
+                            for ($i=1; $i<=count($tabImages); $i++) {
+                            ?>
+                                <span class="dot" onclick="currentSlide(<?php echo $i; ?>)"></span>
+                            <?php
+                            }
+                            ?>
                         </div>
                         <script src="slider.js"></script>
                     </div>
@@ -397,7 +551,7 @@
                                     $stmt->execute();
                                     $result = $stmt->fetch();
                                 ?>
-                                <p><?php echo $result['typerepas']; ?></p>  
+                                <p><?php if (!(empty($result))) {echo $result['typerepas'];} ?></p>
                             <?php
                             }
                             if ($categorie == 'Activité') {
@@ -442,31 +596,105 @@
                         </div>
                 </section>
                 <section class="petit-bloc"> <!--Horaires-->
-                    <div>
+                    <div> 
                         <h4>Horaires</h4>
+                        <script>
+                            document.getElementById("modifier5").addEventListener("click", function(e){
+                                preventDecoJS=true;
+                            });
+                        </script>
                     </div>
                         <?php
-                        $requete = $dbh->prepare("SELECT identifiant_hor FROM pact._assigner WHERE identifiant_o = '$id'");
+                        $requete = $dbh->prepare("SELECT * FROM pact.assigner WHERE identifiant_o = '$id' ORDER BY 
+                        CASE
+                            WHEN jour = 'Lundi' THEN 1
+                            WHEN jour = 'Mardi' THEN 2
+                            WHEN jour = 'Mercredi' THEN 3
+                            WHEN jour = 'Jeudi' THEN 4
+                            WHEN jour = 'Vendredi' THEN 5
+                            WHEN jour = 'Samedi' THEN 6
+                            WHEN jour = 'Dimanche' THEN 7
+                        END ASC");
                         $requete->execute();
-                        $idHoraires = $requete->fetchAll();
+                        $infosHoraires = $requete->fetchAll();
+                        //print_r($infosHoraires);
                         ?>
                     <table>
                         <?php
-                        foreach ($idHoraires as $key => $value) {
-                            $id_hor = $value['identifiant_hor'];
-                            $requete = $dbh->prepare("SELECT * FROM pact._horaire WHERE identifiant_hor = '$id_hor'");
-                            $requete->execute();
-                            $infosHoraires = $requete->fetchAll()[0];
+                        foreach ($infosHoraires as $key => $value) {
+                            if (!((substr($infosHoraires[$key]['ouverturematin'], 0, 5) == "00:00") && (substr($infosHoraires[$key]['fermeturematin'], 0, 5) == "00:00") && (substr($infosHoraires[$key]['ouverturesoir'], 0, 5) == "00:00") && (substr($infosHoraires[$key]['fermeturesoir'], 0, 5) == "00:00"))) {
                         ?>
-                        <tr>
-                            <td><?php echo $infosHoraires['jour'] ?></td>
-                            <td><?php echo substr($infosHoraires['ouverturematin'], 0, 5) ?> - <?php echo substr($infosHoraires['fermeturematin'], 0, 5) ?></td>
-                            <td><?php echo substr($infosHoraires['ouverturesoir'], 0, 5) ?> - <?php echo substr($infosHoraires['fermeturesoir'], 0, 5) ?></td>
-                        </tr>
+                                <tr>
+                                    <td><?php echo $infosHoraires[$key]['jour'] ?></td>
+                                    <td><?php if ((substr($infosHoraires[$key]['ouverturematin'], 0, 5) == "00:00") && (substr($infosHoraires[$key]['fermeturematin'], 0, 5) == "00:00")) {echo "fermé";} else {echo substr($infosHoraires[$key]['ouverturematin'], 0, 5) ?> - <?php echo substr($infosHoraires[$key]['fermeturematin'], 0, 5);} ?></td>
+                                    <td><?php if ((substr($infosHoraires[$key]['ouverturesoir'], 0, 5) == "00:00") && (substr($infosHoraires[$key]['fermeturesoir'], 0, 5) == "00:00")) {echo "fermé";} else {echo substr($infosHoraires[$key]['ouverturesoir'], 0, 5) ?> - <?php echo substr($infosHoraires[$key]['fermeturesoir'], 0, 5);} ?></td>
+                                </tr>
+                        <?php
+                            }
+                        ?>
                         <?php
                         }
                         ?>
                     </table>
+                </section>
+            </div>
+            <div>
+                <section class="bloc"> <!--Avis-->
+                    <div>
+                        <h4>Avis</h4>
+                    </div>
+                    <input id="titreAvis" name="Titre" placeholder="Excellent, sublime..." limit="50"></input>
+                    <textarea id="descriptionAvis" name="Avis" placeholder="L'endroit parfait pour une soirée tranquille..." limit="500"></textarea>
+                    <button id="buttonCreateAvis">Ajouter un avis</button>
+
+                    <!-- Afficher les avis -->
+                    <div id="scrollAvis"></div> 
+                    <script>
+                        
+                        async function supprimerAvis(){
+                            await fetch(`https://ben7.ventsdouest.dev/gestionAvis.php?idOffre=${<?php echo json_encode($_SESSION['idOffre']); ?>}&supprimer=true`);
+                            
+                            afficherAvis(); // Refresh les avis
+                        }
+
+                        async function afficherAvis(){
+                            let zoneAvis = document.getElementById("scrollAvis");
+                            let rep = await fetch(`https://ben7.ventsdouest.dev/gestionAvis.php`);
+                            let repHTML = await rep.json();
+                            zoneAvis.innerHTML = repHTML;
+                            
+                            var bnSupprimerAvis = document.getElementById("bnSupprimerAvis");
+                            if (bnSupprimerAvis!=null){
+                                bnSupprimerAvis.addEventListener("click", supprimerAvis);
+                            }
+                        }
+
+                        async function createAvis(){
+                            // Si l'utilisateur n'est pas connecté
+                            if (<?php echo json_encode($_SESSION['identifiant']) ?>==''){
+                                window.open(`https://ben7.ventsdouest.dev/page_connexion.php`, '_self') // On invite l'utilisateur de se connecter
+                            } else if (<?php echo json_encode($_SESSION['estMembre']) ?>){ // Sinon on publie son avis (on teste au cas où si on est connecté à un pro ou pas)
+                                
+                                let rep = await fetch(`https://ben7.ventsdouest.dev/gestionAvis.php?idOffre=${<?php echo json_encode($_SESSION['idOffre']); ?>}&publie=true`);
+                                let aDejaPublie = await rep.json();
+
+                                if (!aDejaPublie){ // Si il n'a pas déjà publié un avis
+                                    let titreAvis = encodeURIComponent(document.getElementById("titreAvis").value);
+                                    let descriptionAvis = encodeURIComponent(document.getElementById("descriptionAvis").value);
+
+                                    await fetch(`https://ben7.ventsdouest.dev/gestionAvis.php?idOffre=${<?php echo json_encode($_SESSION['idOffre']); ?>}&titreAvis=${titreAvis}&descriptionAvis=${descriptionAvis}`);
+
+                                    afficherAvis(); // Refresh les avis
+                                } else{
+                                    alert("Vous avez déjà publié un avis sur cette offre !");
+                                }
+                            }
+                        }
+
+                        document.getElementById("buttonCreateAvis").addEventListener("click", createAvis);
+
+                        afficherAvis(); // On affiche les avis dès que la page est chargée
+                    </script>
                 </section>
             </div>
         </main>

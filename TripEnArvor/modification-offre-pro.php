@@ -56,6 +56,55 @@ $tabImages = $requete->fetchAll();
 //print_r($tabImages);
 
 
+// Récupération des tags
+if ($informationsOffre[0]['categorie'] == "Restaurant") {
+    $requete = $dbh->prepare("SELECT * FROM pact._decritresto WHERE identifiant_or = '$id'");
+    $requete->execute();
+    $tagsResto[0] = $requete->fetchAll();
+    $tagsActivite = [];
+    $tagsSpectacle = [];
+    $tagsParc = [];
+    $tagsVisite = [];
+    //print_r($tagsResto[0]);
+} else if ($informationsOffre[0]['categorie'] == "Activité") {
+    $requete = $dbh->prepare("SELECT * FROM pact._decritact WHERE identifiant_oa = '$id'");
+    $requete->execute();
+    $tagsActivite = $requete->fetchAll();
+    $tagsResto[0] = [];
+    $tagsSpectacle = [];
+    $tagsParc = [];
+    $tagsVisite = [];
+    //print_r($tagsActivite);
+} else if ($informationsOffre[0]['categorie'] == "Spectacle") {
+    $requete = $dbh->prepare("SELECT * FROM pact._decritspectacle WHERE identifiant_os = '$id'");
+    $requete->execute();
+    $tagsSpectacle = $requete->fetchAll();
+    $tagsResto[0] = [];
+    $tagsActivite = [];
+    $tagsParc = [];
+    $tagsVisite = [];
+    //print_r($tagsSpectacle);
+} else if ($informationsOffre[0]['categorie'] == "Parc d'attractions") {
+    $requete = $dbh->prepare("SELECT * FROM pact._decritparc WHERE identifiant_op = '$id'");
+    $requete->execute();
+    $tagsParc = $requete->fetchAll();
+    $tagsResto[0] = [];
+    $tagsActivite = [];
+    $tagsSpectacle = [];
+    $tagsVisite = [];
+    //print_r($tagsParc);
+} else if ($informationsOffre[0]['categorie'] == "Visite") {
+    $requete = $dbh->prepare("SELECT * FROM pact._decritvisite WHERE identifiant_ov = '$id'");
+    $requete->execute();
+    $tagsVisite = $requete->fetchAll();
+    $tagsResto[0] = [];
+    $tagsActivite = [];
+    $tagsSpectacle = [];
+    $tagsParc = [];
+    //print_r($tagsVisite);
+}
+
+
 // Semaine de lancement et durée de l'option
 if (($informationsOffre[0]['enrelief']) || ($informationsOffre[0]['alaune'])) {
     $requete = $dbh->prepare("SELECT * FROM pact._infooption WHERE identifiant_o = '$id'");
@@ -69,7 +118,7 @@ if (($informationsOffre[0]['enrelief']) || ($informationsOffre[0]['alaune'])) {
 }
 //print_r($infosOption);
 
-
+//print_r($_SESSION);
 $page = $_GET['page'] ?? 1;
 ?>
 <!DOCTYPE html>
@@ -188,24 +237,23 @@ $page = $_GET['page'] ?? 1;
                 
                         <!-- Détails spécifiques à Restaurant -->
                         <div id="restaurant-details" style="display: none;">
-                    
                                 
                             <label class="label-res">Cuisine :</label>
-                                <div class="row-res">
-                                    <label><input type="checkbox" name="cuisine[]" value="Française" class="custom-checkbox"> Française</label><br>
-                                    <label><input type="checkbox" name="cuisine[]" value="Allemande" class="custom-checkbox"> Allemande</label><br>
-                                    <label><input type="checkbox" name="cuisine[]" value="Européenne" class="custom-checkbox"> Européenne</label><br>
-                                    <label><input type="checkbox" name="cuisine[]" value="Chinoise" class="custom-checkbox"> Chinoise</label><br>
-                                    <label><input type="checkbox" name="cuisine[]" value="Moderne" class="custom-checkbox"> Moderne</label>
-                                </div>
+                            <div class="row-res">
+                                <label><input type="checkbox" name="cuisine[]" value="Française" class="custom-checkbox" <?php if (in_array("Française", $tagsResto[0])) {echo "checked";} ?>> Française</label><br>
+                                <label><input type="checkbox" name="cuisine[]" value="Allemande" class="custom-checkbox" <?php if (in_array("Allemande", $tagsResto[0])) {echo "checked";} ?>> Allemande</label><br>
+                                <label><input type="checkbox" name="cuisine[]" value="Européenne" class="custom-checkbox" <?php if (in_array("Mexicaine", $tagsResto[0])) {echo "checked";} ?>> Mexicaine</label><br>
+                                <label><input type="checkbox" name="cuisine[]" value="Chinoise" class="custom-checkbox" <?php if (in_array("Chinoise", $tagsResto[0])) {echo "checked";} ?>> Chinoise</label><br>
+                                <label><input type="checkbox" name="cuisine[]" value="Italienne" class="custom-checkbox" <?php if (in_array("Italienne", $tagsResto[0])) {echo "checked";} ?>> Italienne</label>
+                            </div>
 
                             <label class="label-res">Repas :</label>
-                                <div class="row-res">
-                                    <label><input type="checkbox" name="repas[]" value="Petit-déjeuner" class="custom-checkbox"> Petit-déjeuner</label><br>
-                                    <label><input type="checkbox" name="repas[]" value="Déjeuner" class="custom-checkbox"> Déjeuner</label><br>
-                                    <label><input type="checkbox" name="repas[]" value="Dîner" class="custom-checkbox"> Dîner</label><br>
-                                    <label><input type="checkbox" name="repas[]" value="Boissons" class="custom-checkbox"> Boissons</label>   
-                                </div>    
+                            <div class="row-res">
+                                <label><input type="checkbox" name="repas[]" value="Petit-déjeuner" class="custom-checkbox" <?php if (in_array("Petit-déjeuner", $tagsResto[0])) {echo "checked";} ?>> Petit-déjeuner</label><br>
+                                <label><input type="checkbox" name="repas[]" value="Déjeuner" class="custom-checkbox" <?php if (in_array("Déjeuner", $tagsResto[0])) {echo "checked";} ?>> Déjeuner</label><br>
+                                <label><input type="checkbox" name="repas[]" value="Dîner" class="custom-checkbox" <?php if (in_array("Dîner", $tagsResto[0])) {echo "checked";} ?>> Dîner</label><br>
+                                <label><input type="checkbox" name="repas[]" value="Boissons" class="custom-checkbox" <?php if (in_array("Boissons", $tagsResto[0])) {echo "checked";} ?>> Boissons</label>   
+                            </div>
                                 
                         </div>
 
@@ -248,6 +296,7 @@ $page = $_GET['page'] ?? 1;
                                 <label class="label-res" for="prestation-description">Description :</label>
                                 <textarea id="prestation-description" name="prestation_description" placeholder="Description *" ></textarea>
                             </div>
+
                         </div>
 
                         <!-- Détails spécifiques à Spectacles -->
@@ -296,38 +345,37 @@ $page = $_GET['page'] ?? 1;
                                         </div>
                                     </div>
                                 </div>
+                                <!-- Attractions -->
+                                <div class="section">
+                                    <label class="label-res">Attractions :</label>
+                                    <div class="row-res">
+                                        <!-- <button class="add-attraction">
+                                            <img src="./images/ajouter (phone).png" alt="Ajouter" class="add-icon">
+                                            Ajouter une attraction
+                                        </button>     -->
+
+                                        <!-- Checkbox to toggle the attraction form -->
+                                        <input type="checkbox" id="add-attractions-checkbox" name="Attractions[]" value="Attraction" class="custom-checkbox">
+                                        <label for="add-attractions-checkbox">Ajouter une attraction</label>
+                                    </div>
+
+                                    <!-- Form to input attraction details (initially hidden) -->
+                                    <div id="attraction-form-container" class="form-group" style="display: none;">
+
+                                        <label class="label-res">Nombre d'attraction :</label>
+                                        <div class="row-res">
+                                            <input type="number" name="nb_attraction" class="custom-number">
+                                        </div>
+
+                                        <div class="nom-offre">
+                                            <label class="label-res" for="attraction-nom">Nom de l'attraction :</label>
+                                            <input type="text" id="attraction-nom" name="attraction_nom" >
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                             
-
-                        <!-- Attractions -->
-                        <div class="section">
-                            <label class="label-res">Attractions :</label>
-                            <div class="row-res">
-                                <!-- <button class="add-attraction">
-                                    <img src="./images/ajouter (phone).png" alt="Ajouter" class="add-icon">
-                                    Ajouter une attraction
-                                </button>     -->
-
-                                <!-- Checkbox to toggle the attraction form -->
-                                <input type="checkbox" id="add-attractions-checkbox" name="Attractions[]" value="Attraction" class="custom-checkbox">
-                                <label for="add-attractions-checkbox">Ajouter une attraction</label>
-                            </div>
-
-                            <!-- Form to input attraction details (initially hidden) -->
-                            <div id="attraction-form-container" class="form-group" style="display: none;">
-
-                                <label class="label-res">Nombre d'attraction :</label>
-                                <div class="row-res">
-                                    <input type="number" name="nb_attraction" class="custom-number">
-                                </div>
-
-                                <div class="nom-offre">
-                                    <label class="label-res" for="attraction-nom">Nom de l'attraction :</label>
-                                    <input type="text" id="attraction-nom" name="attraction_nom" >
-                                </div>
-                            </div>
-                        </div>
 
                         <!-- Détails spécifiques à Visite -->
                         <div id="visite-details" style="display: none;">
@@ -420,21 +468,18 @@ $page = $_GET['page'] ?? 1;
                 <section id="formulaire2">
                     <form action="confirmation-modif.php" method="post" enctype="multipart/form-data">
                         <h3 class=" image-text"for="image_offre">Images :</h3>
+
                         <div class="upload-container1">
                             <label for="file-upload" class="upload-box">
-                                <input id="file-upload" type="file" name="parc-plan" accept="image/*" onchange="displayFileName(this)">
+                                <input id="file-upload" type="file" name="image_offre[]" accept="image/*" multiple onchange="displayUploadedImages(this)">
                                 <img class="centre-img-upload" src="./images/plus.png" alt="Upload" class="upload-icon">
-                                <span class="upload-text">Cliquez pour ajouter une photo </span>
+                                <span class="upload-text">Cliquez pour ajouter des photos</span>
                                 <br>
-                                <span class="upload-text2">ou glissez et déposez-la ici</span>
-
+                                <span class="upload-text2">ou glissez et déposez-les ici</span>
                             </label>
-                            
-                            <!-- Message de succès -->
-                            <div id="file-upload-message" style="display: none; margin-top: 10px; color: green;">
-                                <span id="uploaded-file-name"></span>
-                                <span id="upload-success-message"> a été téléchargé avec succès.</span>
-                            </div>
+
+                            <!-- Display Uploaded Images -->
+                            <div id="uploaded-images-container" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;"></div>
                         </div>
                         <div>
                             <?php
@@ -593,29 +638,150 @@ $page = $_GET['page'] ?? 1;
                     <div id="formulaire4">
                     <section class="bloc_pg4">
                         <h4>Horaires :</h4>
+                        <?php
+                        // RECUPERATION ET AFFICHAGE DE TOUS LES HORAIRES
+
+                        $requete = $dbh->prepare("SELECT identifiant_hor FROM pact._assigner WHERE identifiant_o = '$id'");
+                        $requete->execute();
+                        $tabIdHoraires = $requete->fetchAll();
+                        //print_r($tabIdHoraires);
+
+                        $tabHorLundi = [];
+                        $tabHorMardi = [];
+                        $tabHorMercredi = [];
+                        $tabHorJeudi = [];
+                        $tabHorVendredi = [];
+                        $tabHorSamedi = [];
+                        $tabHorDimanche = [];
+
+                        // Booleens des checkbox
+                        $boolLundi = false;
+                        $boolLundiMatin = false;
+                        $boolLundiSoir = false;
+                        $boolMardi = false;
+                        $boolMardiMatin = false;
+                        $boolMardiSoir = false;
+                        $boolMercredi = false;
+                        $boolMercrediMatin = false;
+                        $boolMercrediSoir = false;
+                        $boolJeudi = false;
+                        $boolJeudiMatin = false;
+                        $boolJeudiSoir = false;
+                        $boolVendredi = false;
+                        $boolVendrediMatin = false;
+                        $boolVendrediSoir = false;
+                        $boolSamedi = false;
+                        $boolSamediMatin = false;
+                        $boolSamediSoir = false;
+                        $boolDimanche = false;
+                        $boolDimancheMatin = false;
+                        $boolDimancheSoir = false;
+
+                        foreach ($tabIdHoraires as $key => $idHoraires) {
+                            $idHoraire = $idHoraires["identifiant_hor"];
+                            $requete = $dbh->prepare("SELECT * FROM pact._horaire WHERE identifiant_hor = '$idHoraire'");
+                            $requete->execute();
+                            $tabHoraires = $requete->fetchAll();
+                            
+                            switch($tabHoraires[0]['jour']) {
+                                case "Lundi":
+                                    $boolLundi = true;
+                                    if (array_key_exists("ouverturematin", $tabHoraires[0])) {
+                                        $boolLundiMatin = true;
+                                    }
+                                    if (array_key_exists("ouverturesoir", $tabHoraires[0])) {
+                                        $boolLundiSoir = true;
+                                    }
+                                    array_push($tabHorLundi, $tabHoraires[0]);
+                                    break;
+                                case "Mardi":
+                                    $boolMardi = true;
+                                    if (array_key_exists("ouverturematin", $tabHoraires[0])) {
+                                        $boolMardiMatin = true;
+                                    }
+                                    if (array_key_exists("ouverturesoir", $tabHoraires[0])) {
+                                        $boolMardiSoir = true;
+                                    }
+                                    array_push($tabHorMardi, $tabHoraires[0]);
+                                    break;
+                                case "Mercredi":
+                                    $boolMercredi = true;
+                                    if (array_key_exists("ouverturematin", $tabHoraires[0])) {
+                                        $boolMercrediMatin = true;
+                                    }
+                                    if (array_key_exists("ouverturesoir", $tabHoraires[0])) {
+                                        $boolMercrediSoir = true;
+                                    }
+                                    array_push($tabHorMercredi, $tabHoraires[0]);
+                                    break;
+                                case "Jeudi":
+                                    $boolJeudi = true;
+                                    if (array_key_exists("ouverturematin", $tabHoraires[0])) {
+                                        $boolJeudiMatin = true;
+                                    }
+                                    if (array_key_exists("ouverturesoir", $tabHoraires[0])) {
+                                        $boolJeudiSoir = true;
+                                    }
+                                    array_push($tabHorJeudi, $tabHoraires[0]);
+                                    break;
+                                case "Vendredi":
+                                    $boolVendredi = true;
+                                    if (array_key_exists("ouverturematin", $tabHoraires[0])) {
+                                        $boolVendrediMatin = true;
+                                    }
+                                    if (array_key_exists("ouverturesoir", $tabHoraires[0])) {
+                                        $boolVendrediSoir = true;
+                                    }
+                                    array_push($tabHorVendredi, $tabHoraires[0]);
+                                    break;
+                                case "Samedi":
+                                    $boolSamedi = true;
+                                    if (array_key_exists("ouverturematin", $tabHoraires[0])) {
+                                        $boolSamediMatin = true;
+                                    }
+                                    if (array_key_exists("ouverturesoir", $tabHoraires[0])) {
+                                        $boolSamediSoir = true;
+                                    }
+                                    array_push($tabHorSamedi, $tabHoraires[0]);
+                                    break;
+                                case "Dimanche":
+                                    $boolDimanche = true;
+                                    if (array_key_exists("ouverturematin", $tabHoraires[0])) {
+                                        $boolDimancheMatin = true;
+                                    }
+                                    if (array_key_exists("ouverturesoir", $tabHoraires[0])) {
+                                        $boolDimancheSoir = true;
+                                    }
+                                    array_push($tabHorDimanche, $tabHoraires[0]);
+                                    break;
+                                default:
+                                    break;
+                            }
+                        }
+                        ?>
                         <!-- Lundi -->
                         <div id="lundi">
                             <div class="row-res">
                                 <label class="switch_pg4">
-                                    <input type="checkbox" id="lundi-toggle" name="lundi">
+                                    <input type="checkbox" id="lundi-toggle" name="lundi" <?php if ($boolLundi) {echo "checked";} ?>>
                                     <span class="slider_pg4"></span>
                                 </label>
                                 <p class="hor-label">Lundi</p>
                                 <div class="colume-hor">
-                                    <div class="radio-group1 matin-time" style="display: none;">
-                                        <input type="checkbox" id="matin" name="lundi[]" value="matin" class="custom-checkbox">
+                                    <div class="radio-group1 matin-time" style="<?php if (!($boolLundi)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="matin" name="lundi[]" value="matin" class="custom-checkbox" <?php if ($boolLundiMatin) {echo "checked";} ?>>
                                         <label class="ms-label" for="matin">Matin</label>
                                         <div class="matin-inputs">
-                                            <input class="custom-time_pg4" type="time" id="lundi-ouverture" name="lundi_ouverture"  min="00:00" max="12:00" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="lundi-fermeture" name="lundi_fermeture" min="00:00" max="12:00" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="lundi-ouverture" name="lundi_ouverture"  min="00:00" max="12:00" value="<?php echo substr($tabHorLundi[0]['ouverturematin'], 0, 5) ?>" <?php if (!($boolLundiMatin)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="lundi-fermeture" name="lundi_fermeture" min="00:00" max="12:00" value="<?php echo substr($tabHorLundi[0]['fermeturematin'], 0, 5) ?>" <?php if (!($boolLundiMatin)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
-                                    <div class="radio-group1 soir-time" style="display: none;">
-                                        <input type="checkbox" id="soir" name="lundi[]" value="soir" class="custom-checkbox">
+                                    <div class="radio-group1 soir-time" style="<?php if (!($boolLundi)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="soir" name="lundi[]" value="soir" class="custom-checkbox" <?php if ($boolLundiSoir) {echo "checked";} ?>>
                                         <label class="ms-label" for="soir">Soir</label>
                                         <div class="soir soir-inputs">
-                                            <input class="custom-time_pg4" type="time" id="lundi-soir-ouverture" name="lundi_soir_ouverture" min="12:01" max="23:59" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="lundi-soir-fermeture" name="lundi_soir_fermeture" min="12:01" max="23:59" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="lundi-soir-ouverture" name="lundi_soir_ouverture" min="12:01" max="23:59" value="<?php echo substr($tabHorLundi[0]['ouverturesoir'], 0, 5) ?>" <?php if (!($boolLundiSoir)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="lundi-soir-fermeture" name="lundi_soir_fermeture" min="12:01" max="23:59" value="<?php echo substr($tabHorLundi[0]['fermeturesoir'], 0, 5) ?>" <?php if (!($boolLundiSoir)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
                                 </div>
@@ -626,25 +792,25 @@ $page = $_GET['page'] ?? 1;
                         <div id="mardi">
                             <div class="row-res">
                                 <label class="switch_pg4">
-                                    <input type="checkbox" id="mardi-toggle" name="mardi">
+                                    <input type="checkbox" id="mardi-toggle" name="mardi" <?php if ($boolMardi) {echo "checked";} ?>>
                                     <span class="slider_pg4"></span>
                                 </label>
                                 <p class="hor-label">Mardi</p>
                                 <div class="colume-hor">
-                                    <div class="radio-group1 matin-time" style="display: none;">
-                                        <input type="checkbox" id="matin" name="mardi[]" value="matin" class="custom-checkbox">
+                                    <div class="radio-group1 matin-time" style="<?php if (!($boolMardi)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="matin" name="mardi[]" value="matin" class="custom-checkbox" <?php if ($boolMardiMatin) {echo "checked";} ?>>
                                         <label class="ms-label" for="matin">Matin</label>
                                         <div class="matin-inputs">
-                                            <input class="custom-time_pg4" type="time" id="mardi-ouverture" name="mardi_ouverture" min="00:00" max="12:00" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="mardi-fermeture" name="mardi_fermeture" min="00:00" max="12:00" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="mardi-ouverture" name="mardi_ouverture" min="00:00" max="12:00" value="<?php echo substr($tabHorMardi[0]['ouverturematin'], 0, 5) ?>" <?php if (!($boolMardiMatin)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="mardi-fermeture" name="mardi_fermeture" min="00:00" max="12:00" value="<?php echo substr($tabHorMardi[0]['fermeturematin'], 0, 5) ?>" <?php if (!($boolMardiMatin)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
-                                    <div class="radio-group1 soir-time" style="display: none;">
-                                        <input type="checkbox" id="soir" name="mardi[]" value="soir" class="custom-checkbox">
+                                    <div class="radio-group1 soir-time" style="<?php if (!($boolMardi)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="soir" name="mardi[]" value="soir" class="custom-checkbox" <?php if ($boolMardiSoir) {echo "checked";} ?>>
                                         <label class="ms-label" for="soir">Soir</label>
                                         <div class="soir soir-inputs">
-                                            <input class="custom-time_pg4" type="time" id="mardi-soir-ouverture" name="mardi_soir_ouverture" min="12:01" max="23:59" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="mardi-soir-fermeture" name="mardi_soir_fermeture" min="12:01" max="23:59" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="mardi-soir-ouverture" name="mardi_soir_ouverture" min="12:01" max="23:59" value="<?php echo substr($tabHorMardi[0]['ouverturesoir'], 0, 5) ?>" <?php if (!($boolMardiSoir)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="mardi-soir-fermeture" name="mardi_soir_fermeture" min="12:01" max="23:59" value="<?php echo substr($tabHorMardi[0]['fermeturesoir'], 0, 5) ?>" <?php if (!($boolMardiSoir)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
                                 </div>
@@ -655,25 +821,25 @@ $page = $_GET['page'] ?? 1;
                         <div id="mercredi">
                             <div class="row-res">
                                 <label class="switch_pg4">
-                                    <input type="checkbox" id="mercredi-toggle" name="mercredi">
+                                    <input type="checkbox" id="mercredi-toggle" name="mercredi" <?php if ($boolMercredi) {echo "checked";} ?>>
                                     <span class="slider_pg4"></span>
                                 </label>
                                 <p class="hor-label">Mercredi</p>
                                 <div class="colume-hor_mer">
-                                    <div class="radio-group1 matin-time" style="display: none;">
-                                        <input type="checkbox" id="matin" name="mercredi[]" value="matin" class="custom-checkbox">
+                                    <div class="radio-group1 matin-time" style="<?php if (!($boolMercredi)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="matin" name="mercredi[]" value="matin" class="custom-checkbox" <?php if ($boolMercrediMatin) {echo "checked";} ?>>
                                         <label class="ms-label" for="matin">Matin</label>
                                         <div class="matin-inputs">
-                                            <input class="custom-time_pg4" type="time" id="mercredi-ouverture" name="mercredi_ouverture" min="00:00" max="12:00" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="mercredi-fermeture" name="mercredi_fermeture" min="00:00" max="12:00" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="mercredi-ouverture" name="mercredi_ouverture" min="00:00" max="12:00" value="<?php echo substr($tabHorMercredi[0]['ouverturematin'], 0, 5) ?>" <?php if (!($boolMercrediMatin)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="mercredi-fermeture" name="mercredi_fermeture" min="00:00" max="12:00" value="<?php echo substr($tabHorMercredi[0]['fermeturematin'], 0, 5) ?>" <?php if (!($boolMercrediMatin)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
-                                    <div class="radio-group1 soir-time" style="display: none;">
-                                        <input type="checkbox" id="soir" name="mercredi[]" value="soir" class="custom-checkbox">
+                                    <div class="radio-group1 soir-time" style="<?php if (!($boolMercredi)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="soir" name="mercredi[]" value="soir" class="custom-checkbox" <?php if ($boolMercrediSoir) {echo "checked";} ?>>
                                         <label class="ms-label" for="soir">Soir</label>
                                         <div class="soir soir-inputs">
-                                            <input class="custom-time_pg4" type="time" id="mercredi-soir-ouverture" name="mercredi_soir_ouverture" min="12:01" max="23:59" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="mercredi-soir-fermeture" name="mercredi_soir_fermeture" min="12:01" max="23:59" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="mercredi-soir-ouverture" name="mercredi_soir_ouverture" min="12:01" max="23:59" value="<?php echo substr($tabHorMercredi[0]['ouverturesoir'], 0, 5) ?>" <?php if (!($boolMercrediSoir)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="mercredi-soir-fermeture" name="mercredi_soir_fermeture" min="12:01" max="23:59" value="<?php echo substr($tabHorMercredi[0]['fermeturesoir'], 0, 5) ?>" <?php if (!($boolMercrediSoir)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
                                 </div>
@@ -684,25 +850,25 @@ $page = $_GET['page'] ?? 1;
                         <div id="jeudi">
                             <div class="row-res">
                                 <label class="switch_pg4">
-                                    <input type="checkbox" id="jeudi-toggle" name="jeudi">
+                                    <input type="checkbox" id="jeudi-toggle" name="jeudi" <?php if ($boolJeudi) {echo "checked";} ?>>
                                     <span class="slider_pg4"></span>
                                 </label>
                                 <p class="hor-label">Jeudi</p>
                                 <div class="colume-hor">
-                                    <div class="radio-group1 matin-time" style="display: none;">
-                                        <input type="checkbox" id="matin" name="jeudi[]" value="matin" class="custom-checkbox">
+                                    <div class="radio-group1 matin-time" style="<?php if (!($boolJeudi)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="matin" name="jeudi[]" value="matin" class="custom-checkbox" <?php if ($boolJeudiMatin) {echo "checked";} ?>>
                                         <label class="ms-label" for="matin">Matin</label>
                                         <div class="matin-inputs">
-                                            <input class="custom-time_pg4" type="time" id="jeudi-ouverture" name="jeudi_ouverture" min="00:00" max="12:00" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="jeudi-fermeture" name="jeudi_fermeture" min="00:00" max="12:00" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="jeudi-ouverture" name="jeudi_ouverture" min="00:00" max="12:00" value="<?php echo substr($tabHorJeudi[0]['ouverturematin'], 0, 5) ?>" <?php if (!($boolJeudiMatin)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="jeudi-fermeture" name="jeudi_fermeture" min="00:00" max="12:00" value="<?php echo substr($tabHorJeudi[0]['fermeturematin'], 0, 5) ?>" <?php if (!($boolJeudiMatin)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
-                                    <div class="radio-group1 soir-time" style="display: none;">
-                                        <input type="checkbox" id="soir" name="jeudi[]" value="soir" class="custom-checkbox">
+                                    <div class="radio-group1 soir-time" style="<?php if (!($boolJeudi)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="soir" name="jeudi[]" value="soir" class="custom-checkbox" <?php if ($boolJeudiSoir) {echo "checked";} ?>>
                                         <label class="ms-label" for="soir">Soir</label>
                                         <div class="soir soir-inputs">
-                                            <input class="custom-time_pg4" type="time" id="jeudi-soir-ouverture" name="jeudi_soir_ouverture" min="12:01" max="23:59" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="jeudi-soir-fermeture" name="jeudi_soir_fermeture" min="12:01" max="23:59" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="jeudi-soir-ouverture" name="jeudi_soir_ouverture" min="12:01" max="23:59" value="<?php echo substr($tabHorJeudi[0]['ouverturesoir'], 0, 5) ?>" <?php if (!($boolJeudiSoir)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="jeudi-soir-fermeture" name="jeudi_soir_fermeture" min="12:01" max="23:59" value="<?php echo substr($tabHorJeudi[0]['fermeturesoir'], 0, 5) ?>" <?php if (!($boolJeudiSoir)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
                                 </div>
@@ -713,25 +879,25 @@ $page = $_GET['page'] ?? 1;
                         <div id="vendredi">
                             <div class="row-res">
                                 <label class="switch_pg4">
-                                    <input type="checkbox" id="vendredi-toggle" name="vendredi">
+                                    <input type="checkbox" id="vendredi-toggle" name="vendredi" <?php if ($boolVendredi) {echo "checked";} ?>>
                                     <span class="slider_pg4"></span>
                                 </label>
                                 <p class="hor-label">Vendredi</p>
                                 <div class="colume-hor_ven">
-                                    <div class="radio-group1 matin-time" style="display: none;">
-                                        <input type="checkbox" id="matin" name="vendredi[]" value="matin" class="custom-checkbox">
+                                    <div class="radio-group1 matin-time" style="<?php if (!($boolVendredi)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="matin" name="vendredi[]" value="matin" class="custom-checkbox" <?php if ($boolVendrediMatin) {echo "checked";} ?>>
                                         <label class="ms-label" for="matin">Matin</label>
                                         <div class="matin-inputs">
-                                            <input class="custom-time_pg4" type="time" id="vendredi-ouverture" name="vendredi_ouverture" min="00:00" max="12:00" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="vendredi-fermeture" name="vendredi_fermeture" min="00:00" max="12:00" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="vendredi-ouverture" name="vendredi_ouverture" min="00:00" max="12:00" value="<?php echo substr($tabHorVendredi[0]['ouverturematin'], 0, 5) ?>" <?php if (!($boolVendrediMatin)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="vendredi-fermeture" name="vendredi_fermeture" min="00:00" max="12:00" value="<?php echo substr($tabHorVendredi[0]['fermeturematin'], 0, 5) ?>" <?php if (!($boolVendrediMatin)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
-                                    <div class="radio-group1 soir-time" style="display: none;">
-                                        <input type="checkbox" id="soir" name="vendredi[]" value="soir" class="custom-checkbox">
+                                    <div class="radio-group1 soir-time" style="<?php if (!($boolVendredi)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="soir" name="vendredi[]" value="soir" class="custom-checkbox" <?php if ($boolVendrediSoir) {echo "checked";} ?>>
                                         <label class="ms-label" for="soir">Soir</label>
                                         <div class="soir soir-inputs">
-                                            <input class="custom-time_pg4" type="time" id="vendredi-soir-ouverture" name="vendredi_soir_ouverture" min="12:01" max="23:59" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="vendredi-soir-fermeture" name="vendredi_soir_fermeture" min="12:01" max="23:59" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="vendredi-soir-ouverture" name="vendredi_soir_ouverture" min="12:01" max="23:59" value="<?php echo substr($tabHorVendredi[0]['ouverturesoir'], 0, 5) ?>" <?php if (!($boolVendrediSoir)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="vendredi-soir-fermeture" name="vendredi_soir_fermeture" min="12:01" max="23:59" value="<?php echo substr($tabHorVendredi[0]['fermeturesoir'], 0, 5) ?>" <?php if (!($boolVendrediSoir)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
                                 </div>
@@ -742,25 +908,25 @@ $page = $_GET['page'] ?? 1;
                         <div id="samedi">
                             <div class="row-res">
                                 <label class="switch_pg4">
-                                    <input type="checkbox" id="samedi-toggle" name="samedi">
+                                    <input type="checkbox" id="samedi-toggle" name="samedi" <?php if ($boolSamedi) {echo "checked";} ?>>
                                     <span class="slider_pg4"></span>
                                 </label>
                                 <p class="hor-label">Samedi</p>
                                 <div class="colume-hor_sem">
-                                    <div class="radio-group1 matin-time" style="display: none;">
-                                        <input type="checkbox" id="matin" name="samedi[]" value="matin" class="custom-checkbox">
+                                    <div class="radio-group1 matin-time" style="<?php if (!($boolSamedi)) {echo "display: none;";} ?>;">
+                                        <input type="checkbox" id="matin" name="samedi[]" value="matin" class="custom-checkbox" <?php if ($boolSamediMatin) {echo "checked";} ?>>
                                         <label class="ms-label" for="matin">Matin</label>
                                         <div class="matin-inputs">
-                                            <input class="custom-time_pg4" type="time" id="samedi-ouverture" name="samedi_ouverture" min="00:00" max="12:00" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="samedi-fermeture" name="samedi_fermeture" min="00:00" max="12:00" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="samedi-ouverture" name="samedi_ouverture" min="00:00" max="12:00" value="<?php echo substr($tabHorSamedi[0]['ouverturematin'], 0, 5) ?>" <?php if (!($boolSamediMatin)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="samedi-fermeture" name="samedi_fermeture" min="00:00" max="12:00" value="<?php echo substr($tabHorSamedi[0]['fermeturematin'], 0, 5) ?>" <?php if (!($boolSamediMatin)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
-                                    <div class="radio-group1 soir-time" style="display: none;">
-                                        <input type="checkbox" id="soir" name="samedi[]" value="soir" class="custom-checkbox">
+                                    <div class="radio-group1 soir-time" style="<?php if (!($boolSamedi)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="soir" name="samedi[]" value="soir" class="custom-checkbox" <?php if ($boolSamediSoir) {echo "checked";} ?>>
                                         <label class="ms-label" for="soir">Soir</label>
                                         <div class="soir soir-inputs">
-                                            <input class="custom-time_pg4" type="time" id="samedi-soir-ouverture" name="samedi_soir_ouverture" min="12:01" max="23:59" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="samedi-soir-fermeture" name="samedi_soir_fermeture" min="12:01" max="23:59" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="samedi-soir-ouverture" name="samedi_soir_ouverture" min="12:01" max="23:59" value="<?php echo substr($tabHorSamedi[0]['ouverturesoir'], 0, 5) ?>" <?php if (!($boolSamediSoir)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="samedi-soir-fermeture" name="samedi_soir_fermeture" min="12:01" max="23:59" value="<?php echo substr($tabHorSamedi[0]['fermeturesoir'], 0, 5) ?>" <?php if (!($boolSamediSoir)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
                                 </div>
@@ -771,25 +937,25 @@ $page = $_GET['page'] ?? 1;
                         <div id="dimanche">
                             <div class="row-res">
                                 <label class="switch_pg4">
-                                    <input type="checkbox" id="dimanche-toggle" name="dimanche">
+                                    <input type="checkbox" id="dimanche-toggle" name="dimanche" <?php if ($boolDimanche) {echo "checked";} ?>>
                                     <span class="slider_pg4"></span>
                                 </label>
                                 <p class="hor-label">Dimanche</p>
                                 <div class="colume-hor_dim">
-                                    <div class="radio-group1 matin-time" style="display: none;">
-                                        <input type="checkbox" id="matin" name="dimanche[]" value="matin" class="custom-checkbox">
+                                    <div class="radio-group1 matin-time" style="<?php if (!($boolDimanche)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="matin" name="dimanche[]" value="matin" class="custom-checkbox" <?php if ($boolDimancheMatin) {echo "checked";} ?>>
                                         <label class="ms-label" for="matin">Matin</label>
                                         <div class="matin-inputs">
-                                            <input class="custom-time_pg4" type="time" id="dimanche-ouverture" name="dimanche_ouverture" min="00:00" max="12:00" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="dimanche-fermeture" name="dimanche_fermeture" min="00:00" max="12:00" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="dimanche-ouverture" name="dimanche_ouverture" min="00:00" max="12:00" value="<?php echo substr($tabHorDimanche[0]['ouverturematin'], 0, 5) ?>" <?php if (!($boolDimancheMatin)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="dimanche-fermeture" name="dimanche_fermeture" min="00:00" max="12:00" value="<?php echo substr($tabHorDimanche[0]['fermeturematin'], 0, 5) ?>" <?php if (!($boolDimancheMatin)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
-                                    <div class="radio-group1 soir-time" style="display: none;">
-                                        <input type="checkbox" id="soir" name="dimanche[]" value="soir" class="custom-checkbox">
+                                    <div class="radio-group1 soir-time" style="<?php if (!($boolDimanche)) {echo "display: none;";} ?>">
+                                        <input type="checkbox" id="soir" name="dimanche[]" value="soir" class="custom-checkbox" <?php if ($boolDimancheSoir) {echo "checked";} ?>>
                                         <label class="ms-label" for="soir">Soir</label>
                                         <div class="soir soir-inputs">
-                                            <input class="custom-time_pg4" type="time" id="dimanche-soir-ouverture" name="dimanche_soir_ouverture" min="12:01" max="23:59" value="00:00" disabled>
-                                            <input class="custom-time_pg4" type="time" id="dimanche-soir-fermeture" name="dimanche_soir_fermeture" min="12:01" max="23:59" value="00:00" disabled>
+                                            <input class="custom-time_pg4" type="time" id="dimanche-soir-ouverture" name="dimanche_soir_ouverture" min="12:01" max="23:59" value="<?php echo substr($tabHorDimanche[0]['ouverturesoir'], 0, 5) ?>" <?php if (!($boolDimancheSoir)) {echo "disabled";} ?>>
+                                            <input class="custom-time_pg4" type="time" id="dimanche-soir-fermeture" name="dimanche_soir_fermeture" min="12:01" max="23:59" value="<?php echo substr($tabHorDimanche[0]['fermeturesoir'], 0, 5) ?>" <?php if (!($boolDimancheSoir)) {echo "disabled";} ?>>
                                         </div>
                                     </div>
                                 </div>
@@ -847,6 +1013,5 @@ $page = $_GET['page'] ?? 1;
 
     </body>
     <script src="menu-pro.js"></script>
-    <script src="affichage-checked.js"></script>
     <script src="Creation_offre_js.js"></script>
 </html>

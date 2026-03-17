@@ -98,10 +98,12 @@
     if(!isset($_POST['mdpDemandeMembre'])){
 ?>
 
-<DOCTYPE html>
+<!DOCTYPE html>
 <html>
    <head>
         <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
         <title>Création d'un compte Membre</title>
         <link rel="stylesheet" href="styleGlobal.css">
     </head>
@@ -237,6 +239,7 @@
                                         <option value="+30">Grèce : +30</option>
                                         <option value="+36">Hongrie : +36</option>
                                         <option value="+39">Italie : +39</option>
+                                        <option value="+91">Inde : +91</option>
                                         <option value="+47">Norvège : +47</option>
                                         <option value="+31">Pays-bas : +31</option>
                                         <option value="+48">Pologne : +48</option>
@@ -245,7 +248,7 @@
                                         <option value="+46">Suède : +46</option>
                                         <option value="+41">Suisse : +41</option>
                                     </select>
-                                    <input type="text" id="numTelMembre" name="numTelMembre" placeholder="Num de téléphone" maxlength="11" value=<?php echo '"'.$_SESSION['tabInputsMembre']['numTelMembre']['valeur'].'"'?>>
+                                    <input type="text" id="numTelMembre" name="numTelMembre" placeholder="Téléphone" maxlength="11" value=<?php echo '"'.$_SESSION['tabInputsMembre']['numTelMembre']['valeur'].'"'?>>
                                     <?php
                                         if ($_SESSION['verifPassMembre']){
                                             if (!$_SESSION['tabInputsMembre']['numTelMembre']['nonUtilise']){
@@ -288,11 +291,16 @@
                                 <label for="pseudo">Pseudonyme</label>
                             </div>
                             <div id="MDP" class="creaForm">
-                                <input type="password" id="mdpDemandeMembre" name="mdpDemandeMembre" value=<?php echo '"'.$_SESSION['tabInputsMembre']['mdpMembre']['valeur'].'"'?> required>
-                                <label for="mdpDemandeMembre">Ecrire votre mot de passe</label>
+                                <input type="password" id="mdpDemandeMembre" name="mdpDemandeMembre" value="<?php echo $_SESSION['tabInputsMembre']['mdpMembre']['valeur'] ?>" required>
+                                <label for="mdpDemandeMembre">Votre mot de passe</label>
                                 <div id="checkboxShowMDP">
                                     <input type="checkbox" onclick="toggleAffichageMDP()">
                                     <p>Montrer le mot de passe</p>
+                                </div>
+
+                                <div class="eyeIcon" onclick="toggleAffichageMDP_mobile()" aria-label="Toggle password visibility">
+                                    <img id="eyeOpen" src="images/eye.png" alt="Show Password" style="display: block;">
+                                    <img id="eyeClosed" src="images/view.png" alt="Hide Password" style="display: none;">
                                 </div>
                             </div>
                             <div class="infosMDP">
@@ -306,7 +314,7 @@
                             <div id="MDPConfirm" class="creaForm">
                                 <!-- On désactive le copier/coller et l'autocomplétion pour le mot de passe -->
                                 <input type="password" id="mdpConfMembre" name="mdpConfMembre" autocomplete="off" required>
-                                <label for="mdpConfMembre">Ecrire de nouveau votre mot de passe</label>
+                                <label for="mdpConfMembre">Confirmer mot de passe</label>
                                 <img id="validationMDP" src="images/cocher.png">
                             </div>
 
@@ -415,6 +423,25 @@
                                     mdp.type = "password";
                                 }
                             }
+                            function toggleAffichageMDP_mobile() {
+                                const passwordField = document.getElementById('mdpDemandeMembre');
+                                const eyeOpen = document.getElementById('eyeOpen');
+                                const eyeClosed = document.getElementById('eyeClosed');
+
+                                if (passwordField.type === 'password') {
+                                    // Show the password
+                                    passwordField.type = 'text';
+                                    eyeOpen.style.display = 'none';
+                                    eyeClosed.style.display = 'block';
+                                } else {
+                                    // Hide the password
+                                    passwordField.type = 'password';
+                                    eyeOpen.style.display = 'block';
+                                    eyeClosed.style.display = 'none';
+                                }
+                            }
+
+                            
                             </script>
 
                             <!-- Verification du mot de passe -->
@@ -604,6 +631,8 @@
             $_SESSION['identifiant'] = getIdFromMail($tabInputs['mailMembre']['valeur']);
             $_SESSION['estMembre'] = true;
             $_SESSION['estPrive'] = false;
+
+            setEnLigneCompte($_SESSION['identifiant'], $_SESSION['estMembre'], $_SESSION['estPrive']);
 
             // Coupe la connexion à la base de données
             global $dbh;

@@ -1,0 +1,83 @@
+{
+  "artists": {
+    "1": {
+      "id": "1",
+      "name": "Ben",
+      "type": "Artiste",
+      "stats": "5 Albums • 20 musics • 30,00,00",
+      "likes": 3000,
+      "imageUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=3000&auto=format&fit=crop",
+      "popular": {
+        "song": {
+          "title": "Bye...bye",
+          "count": "+5",
+          "image": "https://images.unsplash.com/photo-1493225255756-d9584f8606e9?q=80&w=200&auto=format&fit=crop"
+        },
+        "album": {
+          "title": "Woh Pehli Dafa",
+          "count": "+5",
+          "image": "https://images.unsplash.com/photo-1493225255756-d9584f8606e9?q=80&w=200&auto=format&fit=crop"
+        }
+      },
+      "recommended": [
+        { "id": 101, "title": "Woh Pehli Dafa", "artist": "DZ Mesali", "image_url": "", "like_count": 120, "genre": "Pop", "year": "2023" },
+        { "id": 102, "title": "Dil Ke Pass", "artist": "DZ Mesali", "image_url": "", "like_count": 85, "genre": "Indie", "year": "2023" },
+        { "id": 103, "title": "Raatan Lambiyan", "artist": "DZ Mesali", "image_url": "", "like_count": 200, "genre": "Rock", "year": "2022" },
+        { "id": 104, "title": "Tum Hi Ho", "artist": "DZ Mesali", "image_url": "", "like_count": 45, "genre": "Jazz", "year": "2023" },
+        { "id": 105, "title": "Kesariya", "artist": "DZ Mesali", "image_url": "", "like_count": 99, "genre": "Pop", "year": "2021" },
+        { "id": 106, "title": "Pee Loon", "artist": "DZ Mesali", "image_url": "", "like_count": 150, "genre": "Soul", "year": "2023" }
+      ]
+    },
+    "2": {
+      "id": "2",
+      "name": "Sarah J.",
+      "type": "Artiste",
+      "stats": "2 Albums • 12 musics • 15,00,00",
+      "likes": 1540,
+      "imageUrl": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1000&auto=format&fit=crop",
+      "popular": {
+        "song": {
+          "title": "Summer Breeze",
+          "count": "+12",
+          "image": "https://images.unsplash.com/photo-1459749411177-33450b52ea7c?q=80&w=200&auto=format&fit=crop"
+        },
+        "album": {
+          "title": "Golden Hour",
+          "count": "+3",
+          "image": "https://images.unsplash.com/photo-1501612780327-45045538702b?q=80&w=200&auto=format&fit=crop"
+        }
+      },
+      "recommended": [
+        { "id": 201, "title": "Ocean Eyes", "artist": "Sarah J.", "image_url": "https://images.unsplash.com/photo-1484876065684-263292433294?q=80&w=500&auto=format&fit=crop", "like_count": 340, "genre": "Indie", "year": "2023" },
+        { "id": 202, "title": "Levitating", "artist": "Sarah J.", "image_url": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=500&auto=format&fit=crop", "like_count": 125, "genre": "Pop", "year": "2022" },
+        { "id": 203, "title": "Save Your Tears", "artist": "Sarah J.", "image_url": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=500&auto=format&fit=crop", "like_count": 890, "genre": "Synth", "year": "2021" }
+      ]
+    },
+    "3": {
+      "id": "3",
+      "name": "The Midnight",
+      "type": "Band",
+      "stats": "7 Albums • 45 musics • 80,00,00",
+      "likes": 8900,
+      "imageUrl": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=1000&auto=format&fit=crop",
+      "popular": {
+        "song": {
+          "title": "Neon Lights",
+          "count": "+25",
+          "image": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=200&auto=format&fit=crop"
+        },
+        "album": {
+          "title": "Nocturnal",
+          "count": "+8",
+          "image": "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?q=80&w=200&auto=format&fit=crop"
+        }
+      },
+      "recommended": [
+        { "id": 301, "title": "Sunset", "artist": "The Midnight", "image_url": "https://images.unsplash.com/photo-1514525253440-b393452e8d26?q=80&w=500&auto=format&fit=crop", "like_count": 560, "genre": "Synthwave", "year": "2018" },
+        { "id": 302, "title": "Vampires", "artist": "The Midnight", "image_url": "https://images.unsplash.com/photo-1493225255756-d9584f8606e9?q=80&w=500&auto=format&fit=crop", "like_count": 430, "genre": "Retrowave", "year": "2019" },
+        { "id": 303, "title": "Jason", "artist": "The Midnight", "image_url": "https://images.unsplash.com/photo-1459749411177-33450b52ea7c?q=80&w=500&auto=format&fit=crop", "like_count": 310, "genre": "Pop", "year": "2020" },
+        { "id": 304, "title": "Los Angeles", "artist": "The Midnight", "image_url": "https://images.unsplash.com/photo-1501612780327-45045538702b?q=80&w=500&auto=format&fit=crop", "like_count": 670, "genre": "Synthwave", "year": "2017" }
+      ]
+    }
+  }
+}

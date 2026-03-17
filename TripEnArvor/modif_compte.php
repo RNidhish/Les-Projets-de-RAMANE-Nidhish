@@ -40,7 +40,8 @@
 <html>
    <head>
         <meta charset="utf-8">
-        <title>Les détails de votre compte</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Modification de votre compte</title>
         <link rel="stylesheet" href="styleGlobal.css">
     </head>
 
@@ -181,7 +182,14 @@
                                 // Si le mot de passe contient des informations personnelles, on refuse le mot de passe
                                 for (let champInfo of tabInfos) {
                                     for (let key in champInfo) {
-                                        var champ = ((champInfo[key]).toString().toLowerCase()).replace(regexSpace, "");
+
+                                        if (champInfo[key]==null){
+                                            var champ = '';
+                                        } else{
+                                            var champ = champInfo[key].toString();
+                                        }
+
+                                        var champ = (champ.toLowerCase()).replace(regexSpace, "");
                                         if (champ.length>0 && mdpValeur.includes(champ)) {
                                             testInfos=false;
                                         }
@@ -327,7 +335,7 @@
         updatePseudoCompte($_SESSION['identifiant'], $_POST['pseudoCompte']);
     }
 
-    if (array_search('ancienMDP',array_keys($_POST))){ // Si on ne modifie pas le mot de passe
+    if (!array_search('ancienMDP',array_keys($_POST))){ // Si on ne modifie pas le mot de passe
         // Coupe la connexion à la base de données
         global $dbh;
         $dbh=null;

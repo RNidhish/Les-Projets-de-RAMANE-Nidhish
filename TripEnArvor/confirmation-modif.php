@@ -1,7 +1,7 @@
 <?php
 session_start();
 if (!isset($_SESSION['identifiant'])){
-    $_SESSION['identifiant']='';  
+    $_POST['identifiant']='';  
 }
 if (!isset($_SESSION['estMembre'])){
     $_SESSION['estMembre']=true;  
@@ -12,7 +12,9 @@ if (!isset($_SESSION['estPrive'])){
 require_once("db_connection.php");
 
 $id = $_SESSION['idOffre'];
-//print_r($_POST);
+
+$requete = $dbh->prepare("SET SCHEMA 'pact';");
+$requete->execute();
 
 if (array_key_exists('nomOffre', $_POST)) {
     // Page 1
@@ -22,6 +24,92 @@ if (array_key_exists('nomOffre', $_POST)) {
 
 } else if (array_key_exists('resume', $_POST)) {
     // Page 2
+    //Récupération des informations du compte de l'offre
+    $requete = $dbh->prepare("SELECT * FROM pact._compte WHERE code_c = (SELECT code_cp FROM pact._offre WHERE identifiant_o = '$id')");
+    $requete->execute();
+    $compteOffre = $requete->fetchAll();
+    //print_r($compteOffre);
+
+    // image
+
+    $identifiant=$compteOffre[0]['code_c'];
+
+    if (isset($_FILES['image_offre'])) {
+
+        $uploadDir = "images_offres/$identifiant/";
+    
+        // Vérification si le dossier existe et création si nécessaire
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0777, true); // Créer le répertoire avec des permissions appropriées
+        }
+    
+        $uploaded_images = []; // Initialize an array to store the paths of uploaded images
+    
+        foreach ($_FILES['image_offre']['tmp_name'] as $key => $tmpName) {
+
+            if (is_uploaded_file($tmpName)) {
+                $originalFileName = basename($_FILES['image_offre']['name'][$key]);
+                $fileExtension = strtolower(pathinfo($originalFileName, PATHINFO_EXTENSION));
+    
+                // Nouveau nom du fichier : $identifiant + original file name
+                $newFileName = $identifiant . '_' . uniqid() . '.' . $fileExtension;
+                $targetFile = $uploadDir . $newFileName;
+    
+                // Attempt to move the uploaded file
+                if (move_uploaded_file($tmpName, $targetFile)) {
+                    // Store the uploaded image path in the session
+                    $uploaded_images[] = $targetFile;
+                } else {
+                    echo "<p>Erreur lors du téléchargement de l'image {$originalFileName}.</p>";
+                }
+            }
+        }
+    
+    }
+    
+    function insert_image($id, $urlImg){
+        global $dbh;
+        $req = $dbh->prepare("SET SCHEMA 'pact'");
+        $req->execute();
+
+        $req = $dbh->prepare("INSERT INTO pact._illustre (identifiant_O, urlImg)
+        VALUES ('$id', '$urlImg')");
+        $req->execute();
+    }
+
+    if (isset($uploaded_images) && !empty($uploaded_images)) {
+        
+        $destinationFolder = "images_offre/{$id}/";
+    
+        // Create the destination folder if it doesn't exist
+        if (!is_dir($destinationFolder)) {
+            mkdir($destinationFolder, 0777, true);
+        }
+    
+        foreach ($uploaded_images as $imagePath) {
+            
+    
+            // Move image to the new folder
+            $filename = basename($imagePath);
+            $newPath = $destinationFolder . $filename;
+
+            // Insert image into the database
+            insert_image($id, $newPath);
+    
+            if (rename($imagePath, $newPath)) {
+                // Update the session array with the new path
+                $uploaded_images = array_diff($uploaded_images, [$imagePath]);
+            } else {
+                echo "<p>Error moving file: {$imagePath}</p>";
+            }
+        }
+    
+        if (is_dir("images_offres/$identifiant/")) {
+            array_map('unlink', glob("images_offres/$identifiant/*"));
+            rmdir("images_offres/$identifiant/");
+        }
+    }
+
     $resumeOffre = $_POST['resume'];
     $requete = $dbh->prepare("UPDATE pact._offre SET resume = :resumeOffre WHERE identifiant_o = '$id'");
     $requete->bindParam(':resumeOffre', $resumeOffre);
@@ -62,7 +150,7 @@ if (array_key_exists('nomOffre', $_POST)) {
     $requete->execute();
 
     $email = $_POST['email'];
-    $requete = $dbh->prepare("UPDATE pact._compte SET email_c = '$email' WHERE code_c = (SELECT code_cp FROM pact._offre WHERE identifiant_o = '$id')");
+    $requete = $dbh->prepare("UPDATE pact._offre SET email_o = '$email' WHERE identifiant_o = '$id'");
     $requete->execute();
 
     $siteWeb = $_POST['siteWeb'];
@@ -74,6 +162,70 @@ if (array_key_exists('nomOffre', $_POST)) {
     $requete->execute(); */
 } else if (array_key_exists('prixMini', $_POST)) {
     // Page 4
+
+    $tabHoraires = ["lundi" => [],
+                    "mardi" => [],
+                    "mercredi" => [],
+                    "jeudi" => [],
+                    "vendredi" => [],
+                    "samedi" => [],
+                    "dimanche" => []];
+
+    foreach ($tabHoraires as $nomJour => $value) {
+        if (array_key_exists($nomJour."_ouverture", $_POST)) {
+            array_push($tabHoraires[$nomJour], $_POST[$nomJour."_ouverture"]);
+        }
+        if (array_key_exists($nomJour."_fermeture", $_POST)) {
+            array_push($tabHoraires[$nomJour], $_POST[$nomJour."_fermeture"]);
+        }
+        if (array_key_exists($nomJour."_soir_ouverture", $_POST)) {
+            array_push($tabHoraires[$nomJour], $_POST[$nomJour."_soir_ouverture"]);
+        }
+        if (array_key_exists($nomJour."_soir_fermeture", $_POST)) {
+            array_push($tabHoraires[$nomJour], $_POST[$nomJour."_soir_fermeture"]);
+        }
+    }
+    //print_r($tabHoraires);
+
+    foreach ($tabHoraires as $nomJour => $horaires) {
+        if (!(empty($horaires))) {
+            $jour = ucfirst($nomJour);
+            if (array_key_exists(0, $tabHoraires[$nomJour])) {
+                $ouvertureMatin = $tabHoraires[$nomJour][0];
+            } else {
+                $ouvertureMatin = "00:00";
+            }
+            if (array_key_exists(1, $tabHoraires[$nomJour])) {
+                $fermetureMatin = $tabHoraires[$nomJour][1];
+            } else {
+                $fermetureMatin = "00:00";
+            }
+            if (array_key_exists(2, $tabHoraires[$nomJour])) {
+                $ouvertureSoir = $tabHoraires[$nomJour][2];
+            } else {
+                $ouvertureSoir = "00:00";
+            }
+            if (array_key_exists(3, $tabHoraires[$nomJour])) {
+                $fermetureSoir = $tabHoraires[$nomJour][3];
+            } else {
+                $fermetureSoir = "00:00";
+            }
+            $requete = $dbh->prepare("SELECT jour FROM pact.assigner WHERE identifiant_o = '$id' AND jour = '$jour'");
+            $requete->execute();
+            $jourExiste = $requete->fetchAll();
+            //print_r($jourExiste);
+            if ((array_key_exists(0, $jourExiste)) && ($jourExiste[0]['jour'] == $jour)) {
+                $requete = $dbh->prepare("UPDATE pact.assigner SET ouvertureMatin = '$ouvertureMatin', ouvertureSoir = '$ouvertureSoir', fermetureMatin = '$fermetureMatin', fermetureSoir = '$fermetureSoir'
+                WHERE identifiant_o = '$id' AND jour = '$jour';");
+                $requete->execute();
+            } else {
+                $requete = $dbh->prepare("INSERT INTO pact.assigner (identifiant_O, jour, ouvertureMatin, ouvertureSoir, fermetureMatin, fermetureSoir)
+                VALUES ('$id', '$jour', '$ouvertureMatin', '$ouvertureSoir', '$fermetureMatin', '$fermetureSoir')");
+                $requete->execute();
+            }
+        }
+    }
+
     $prixMin = $_POST['prixMini'];
     $requete = $dbh->prepare("UPDATE pact._offre SET tarifsmin = '$prixMin' WHERE identifiant_o = '$id'");
     $requete->execute();
@@ -84,6 +236,8 @@ if (array_key_exists('nomOffre', $_POST)) {
 $requete = $dbh->prepare("SELECT * FROM pact._offre WHERE identifiant_o = '$id'");
 $requete->execute();
 $informationsOffre = $requete->fetchAll();
+
+//print_r($_POST);
 ?>
 <!DOCTYPE html>
 <html>

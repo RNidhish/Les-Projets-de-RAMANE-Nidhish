@@ -79,7 +79,7 @@
             'telCompte' => [
                 'valide' => true,
                 'nonUtilise' => true,
-                'valeur' => substr($infosCompte['tel_c'], 3)
+                'valeur' => $infosCompte['tel_c']
             ],
             
             'mailCompte' => [
@@ -92,6 +92,10 @@
                 'valeur' => getDenominationSociale($_SESSION['identifiant'])
             ]
         ];
+
+        if ($_SESSION['tabInputsCompte']['telCompte']['valeur']!=null){
+            $_SESSION['tabInputsCompte']['telCompte']['valeur']=substr($_SESSION['tabInputsCompte']['telCompte']['valeur'], 3);
+        }
     }
 
     if (!isset($_POST['bnModifInfos'])){
@@ -101,7 +105,8 @@
 <html>
    <head>
         <meta charset="utf-8">
-        <title>Les détails de votre compte</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Modification de votre compte</title>
         <link rel="stylesheet" href="styleGlobal.css">
     </head>
 
@@ -228,6 +233,7 @@
                                 <option value="+33" selected>France : +33</option>
                                 <option value="+30">Grèce : +30</option>
                                 <option value="+36">Hongrie : +36</option>
+                                <option value="+91">Inde : +91</option>
                                 <option value="+39">Italie : +39</option>
                                 <option value="+47">Norvège : +47</option>
                                 <option value="+31">Pays-bas : +31</option>
@@ -237,6 +243,13 @@
                                 <option value="+46">Suède : +46</option>
                                 <option value="+41">Suisse : +41</option>
                             </select>
+                            <?php
+                                if (!$_SESSION['estMembre']){
+                            ?>
+                                <input type="text" name="selectPays" value="+33" hidden>
+                            <?php
+                                }
+                            ?>
                             <label>Numéro de téléphone :</label>
                             <input type="text" name="telCompte" maxlength="11" value=<?php echo '"' . $_SESSION['tabInputsCompte']['telCompte']['valeur'] . '"'?>>
                             <?php
@@ -358,12 +371,12 @@
             'valide' => false,
             'nonUtilise' => true,
             'valeur' => $_POST['mailCompte']
-        ],
-
-        'denominationSocialeCompte' => [
-            'valeur' => $_POST['denominationSocialeCompte']
         ]
     ];
+
+    if (array_search('denominationSocialeCompte',array_keys($_POST))){
+        $tabInputs['denominationSocialeCompte']=$_POST['denominationSocialeCompte'];
+    }
 
     if(preg_match('/^[a-zA-ZÀ-ÿ\s-]+$/', $tabInputs['nomCompte']['valeur'])) { // Ne doit contenir que des lettres + tirets + espaces
         $tabInputs['nomCompte']['valide'] = true;
@@ -432,7 +445,7 @@
                 updateInfosCompte($_SESSION['identifiant'], $tabInputs['nomCompte']['valeur'], $tabInputs['prenomCompte']['valeur'],
                 $tabInputs['telCompte']['valeur'], $_POST['selectPays'], $tabInputs['mailCompte']['valeur'], $tabInputs['villeCompte']['valeur'],
                 $tabInputs['cpCompte']['valeur'], $tabInputs['numRueCompte']['valeur'], $tabInputs['nomRueCompte']['valeur'],
-                $tabInputs['complementAdresseCompte']['valeur'], $tabInputs['denominationSocialeCompte']['valeur']);
+                $tabInputs['complementAdresseCompte']['valeur'], $tabInputs['denominationSocialeCompte']);
             }
 
             // Coupe la connexion à la base de données
